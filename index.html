@@ -12,8 +12,11 @@
 <div id="title-screen">
   <div class="title-inner" id="title-main">
     <h1>THE APARTMENT</h1>
-    <p class="title-sub">You wake up alone in an apartment you almost remember.<br>The door is locked. On the coffee table, an envelope.</p>
-    <button id="btn-start" class="btn-primary">Begin</button>
+    <p class="title-sub" id="title-tagline">You wake up alone in an apartment you almost remember.<br>The door is locked. On the coffee table, an envelope.</p>
+    <div class="title-btn-row">
+      <button id="btn-start" class="btn-primary">Begin</button>
+      <button id="btn-archive" class="btn-primary ghost hidden">Archive</button>
+    </div>
   </div>
 
   <!-- Continue / New game choice (shown when a save exists) -->
@@ -260,6 +263,8 @@
           <div class="zv-package" id="desk-package" title="Mysterious package"></div>
           <div class="zv-laptop-mini" id="desk-laptop-link" title="Laptop"></div>
           <div class="zv-frame" id="desk-frame" title="Photo frame"><div class="frame-photo hidden" id="frame-photo"></div></div>
+          <div class="item-sticky mini helper-sticky hidden" id="helper-sticky" title="A sticky note"></div>
+          <div class="item-sticky mini ngplus-sticky hidden" id="ngplus-sticky" title="A sticky note"></div>
           <div class="zv-calendar" id="desk-calendar" title="Calendar">
             <span class="cal-month">OCT</span>
             <span class="cal-circle hidden" id="cal-circle"></span>
@@ -480,7 +485,13 @@
         <h3>FIELD NOTES</h3>
         <button id="notebook-close" class="btn-small">Close</button>
       </div>
-      <div id="notebook-entries"><p class="nb-empty">Nothing recorded yet. Clues you discover will appear here automatically.</p></div>
+      <div id="notebook-scroll">
+        <div id="notebook-entries"><p class="nb-empty">Nothing recorded yet. Clues you discover will appear here automatically.</p></div>
+        <div id="apartment-journal" class="hidden">
+          <h4 class="aj-head">ANOTHER HAND HAS WRITTEN HERE</h4>
+          <div id="aj-entries"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -535,12 +546,26 @@
     <p class="end-line l3">An escape, an experiment, a therapy, a memory &mdash; you may never know which.</p>
     <p class="end-line l2b hidden" id="end-secret-text"></p>
 
+    <p class="end-profile end-line l4" id="end-profile"></p>
+    <div class="end-analysis end-line l4" id="end-analysis"></div>
+
     <div class="end-stats end-line l4" id="end-stats"></div>
     <div class="end-achievements end-line l4" id="end-achievements"></div>
 
     <div class="title-btn-row end-line l5">
       <button id="btn-replay" class="btn-primary">Play Again</button>
     </div>
+  </div>
+</div>
+
+<!-- ═══════════ ARCHIVE (persistent unlockables) ═══════════ -->
+<div id="archive-overlay" class="hidden">
+  <div class="archive-panel">
+    <div class="notebook-head">
+      <h3>THE ARCHIVE</h3>
+      <button id="archive-close" class="btn-small">Close</button>
+    </div>
+    <div id="archive-body"></div>
   </div>
 </div>
 

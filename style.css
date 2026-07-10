@@ -1528,3 +1528,103 @@ body.phase-2 .laptop-wallpaper {
 .nb-entry.nb-strange b { color: #a8763f; }
 
 @media (max-width: 900px) { .fb-scene { height: 160px; } }
+
+/* ═══════════════════════════════════════════════
+   V6 — adaptive narrative & player memory
+   ═══════════════════════════════════════════════ */
+
+/* ── Pristine run: the room stays a little kinder ── */
+body.pristine #fx-vignette { opacity: 0.4 !important; }
+body.pristine.phase-2 .wall-bg::after { background: rgba(10, 14, 26, 0.12); }
+
+/* ── NG+ (replay): small things are not where they were ── */
+body.replay .zv-mug { right: auto; left: 14%; }
+body.replay .zv-frame { transform: rotate(-2.6deg); }
+body.replay .rug-front { transform: translateX(-10px); }
+
+/* ── Sticky notes on the desk ── */
+.item-sticky.mini { position: absolute; width: 34px; height: 34px; }
+.helper-sticky { left: 30%; bottom: 14px; transform: rotate(6deg); background: #e8d878; }
+.ngplus-sticky { right: 6%; bottom: 60px; transform: rotate(-7deg); background: #d8c8e0; }
+
+/* ── Apartment journal inside the notebook ── */
+#notebook-scroll { overflow-y: auto; }
+#notebook-entries { overflow: visible; }
+.aj-head {
+  font-weight: 300; letter-spacing: 0.3em; font-size: 0.62rem;
+  color: #a8763f; margin: 22px 22px 4px; padding-top: 14px;
+  border-top: 1px dashed rgba(168, 118, 63, 0.35);
+}
+#aj-entries { padding: 4px 22px 20px; }
+.aj-entry {
+  font-family: Georgia, serif; font-style: italic;
+  font-size: 0.85rem; line-height: 1.8; color: #b9a98e;
+  padding: 7px 0;
+}
+
+/* ── Ending: profile + reflective analysis ── */
+.end-profile {
+  font-size: 0.85rem; letter-spacing: 0.5em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 18px;
+}
+.end-analysis {
+  font-family: Georgia, serif; font-style: italic;
+  color: var(--text-dim); font-size: 1rem; line-height: 2;
+  max-width: 520px; margin: 0 auto 34px;
+}
+
+/* ── Archive ── */
+#archive-overlay {
+  position: fixed; inset: 0; z-index: 110;
+  background: rgba(5, 6, 9, 0.85); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.3s var(--ease);
+}
+.archive-panel {
+  width: 640px; max-width: 92vw; max-height: 80vh;
+  background: var(--panel); border: 1px solid var(--panel-edge);
+  border-radius: 12px; display: flex; flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  animation: zoomIn 0.35s var(--ease);
+}
+#archive-body { overflow-y: auto; padding: 6px 26px 26px; }
+.arc-section { margin-top: 22px; }
+.arc-section h4 {
+  font-weight: 300; letter-spacing: 0.3em; font-size: 0.68rem;
+  color: var(--accent); margin-bottom: 10px; text-transform: uppercase;
+}
+.arc-section p, .arc-section li {
+  font-size: 0.86rem; line-height: 1.8; color: var(--text);
+}
+.arc-section .arc-dim { color: var(--text-dim); font-style: italic; }
+.arc-timeline { list-style: none; }
+.arc-timeline li { padding: 5px 0 5px 18px; position: relative; }
+.arc-timeline li::before {
+  content: ""; position: absolute; left: 0; top: 13px;
+  width: 7px; height: 7px; border-radius: 50%;
+  border: 1px solid var(--accent-soft);
+}
+.arc-timeline li.known::before { background: var(--accent); }
+.arc-locked { color: var(--text-dim); font-style: italic; font-size: 0.8rem; }
+.arc-sketches { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+.arc-sketch {
+  width: 120px; height: 90px; border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex; align-items: center; justify-content: center;
+  filter: grayscale(1) brightness(1.1) contrast(0.9);
+  background: rgba(255, 255, 255, 0.03);
+  position: relative; overflow: hidden;
+}
+.arc-sketch span {
+  position: absolute; bottom: 4px; left: 0; right: 0;
+  font-size: 0.55rem; letter-spacing: 0.2em; text-align: center;
+  color: var(--text-dim); filter: none;
+}
+.sk-clock { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #888; position: relative; }
+.sk-clock::before { content: ""; position: absolute; left: 50%; top: 50%; width: 2px; height: 14px; background: #888; transform-origin: top; transform: rotate(200deg); }
+.sk-chair { width: 30px; height: 40px; border-left: 3px solid #888; border-bottom: 3px solid #888; }
+.sk-door { width: 30px; height: 52px; border: 2px solid #888; border-radius: 3px 3px 0 0; }
+.sk-env { width: 44px; height: 28px; border: 2px solid #888; position: relative; }
+.sk-env::before { content: ""; position: absolute; inset: 0; clip-path: polygon(0 0, 50% 60%, 100% 0); background: #666; }
+.arc-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+#notebook-scroll { flex: 1; min-height: 0; }
