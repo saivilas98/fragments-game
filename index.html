@@ -126,6 +126,7 @@
             <div class="mini-book b-green"></div><div class="mini-book b-blue"></div>
             <div class="mini-book b-red"></div><div class="mini-book b-gold"></div>
             <div class="mini-book b-grey"></div>
+            <div class="mini-book b-red ghost-book" id="ghost-book"></div>
           </div>
           <div class="shelf-row">
             <div class="mini-book b-grey tall"></div><div class="mini-book b-blue"></div>
@@ -262,6 +263,7 @@
           <div class="zv-calendar" id="desk-calendar" title="Calendar">
             <span class="cal-month">OCT</span>
             <span class="cal-circle hidden" id="cal-circle"></span>
+            <span class="cal-note hidden" id="cal-note">don't be late again</span>
           </div>
         </div>
         <div class="zv-drawer locked" id="desk-drawer" title="Locked drawer">
@@ -280,6 +282,7 @@
       <h2>Laptop</h2>
       <div class="zv-laptop">
         <div class="zv-laptop-screen" id="laptop-screen">
+          <div class="laptop-wallpaper" id="laptop-wallpaper"></div>
           <div class="laptop-msg" id="laptop-msg">NO BOOT DEVICE FOUND</div>
           <div class="laptop-login hidden" id="laptop-login">
             <p>ENTER PASSWORD</p>
@@ -291,6 +294,7 @@
             <p class="file-line">&#9656; safe_combination.txt</p>
             <p class="file-content" id="laptop-combo"></p>
             <p class="file-line file-link" id="laptop-draft" title="Open the unsent draft">&#9656; draft_unsent.txt</p>
+            <p class="file-line file-link" id="laptop-transcript" title="Open the transcript">&#9656; session_transcript.txt</p>
           </div>
         </div>
         <div class="zv-laptop-base"><div class="zv-usb-port" id="usb-port" title="USB port"></div></div>
@@ -368,7 +372,7 @@
         <div class="zv-pane"></div><div class="zv-pane"></div>
       </div>
       <div class="zv-sill"><div class="collectible photo" id="col-photo2" title="A photograph on the sill"></div></div>
-      <p class="zv-caption">Sealed shut. Outside, only fog. No city, no street. Nothing.</p>
+      <p class="zv-caption" id="window-caption">Sealed shut. Outside, only fog. No city, no street. Nothing.</p>
     </div>
 
     <!-- Clock -->
@@ -500,6 +504,15 @@
     <p id="hint-text"></p>
     <button id="hint-close" class="btn-small">Close</button>
   </div>
+</div>
+
+<!-- ═══════════ FLASHBACK OVERLAY ═══════════ -->
+<div id="flashback" class="hidden">
+  <div class="fb-scene" id="fb-scene">
+    <div class="fb-a"></div><div class="fb-b"></div><div class="fb-c"></div>
+  </div>
+  <p class="fb-text" id="fb-text"></p>
+  <p class="fb-skip">click to return</p>
 </div>
 
 <!-- ═══════════ WHITE ROOM ═══════════ -->

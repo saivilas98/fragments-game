@@ -1384,3 +1384,147 @@ body.phase-2 .mug-steam { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .wall, .ceiling-light, #fx-dust i, .leaf, .zv-leaf, .mug-steam { animation: none !important; }
 }
+
+/* ═══════════════════════════════════════════════
+   V5 — memory distortion & psychological layer
+   ═══════════════════════════════════════════════ */
+
+/* ── Endgame: the room grows colder and less familiar ── */
+body.phase-2 .wall-bg::after { background: rgba(10, 14, 26, 0.22); }
+body.phase-2 .ceiling-light {
+  background: radial-gradient(ellipse at 50% 0%, rgba(210, 225, 255, 0.09), transparent 70%);
+}
+/* furniture drifts almost imperceptibly out of place */
+body.phase-2 .sofa { transform: rotate(-0.4deg) translateX(-6px); }
+body.phase-2 .coffee-table { transform: rotate(0.3deg); }
+body.phase-2 .rug-front, body.phase-2 .rug-right { transform: translateX(14px) rotate(-1deg); }
+body.phase-2 .painting { transform: rotate(0.6deg); }
+body.phase-2 .bookshelf { transform: translateX(4px); }
+.sofa, .coffee-table, .rug-front, .rug-right, .painting, .bookshelf { transition: transform 6s ease-in-out; }
+
+/* ── Ghost book: appears mid-game, gone again by the storm ── */
+.ghost-book { opacity: 0; transition: opacity 8s ease; }
+body.phase-1 .ghost-book { opacity: 1; }
+body.phase-2 .ghost-book { opacity: 0; }
+
+/* ── Photo frame distortion stages ── */
+.frame-photo.fading {
+  background:
+    radial-gradient(circle at 35% 38%, #b0a790 12%, transparent 13%),
+    radial-gradient(circle at 62% 40%, rgba(168, 159, 136, 0.25) 12%, transparent 13%),
+    linear-gradient(#cfc7b0 55%, #8d8570 55%);
+  filter: sepia(0.55) brightness(0.85);
+}
+.frame-photo.alone {
+  background:
+    radial-gradient(circle at 35% 38%, #b0a790 12%, transparent 13%),
+    linear-gradient(#cfc7b0 55%, #8d8570 55%);
+  filter: sepia(0.7) brightness(0.8);
+}
+.zv-frame.cracked::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(37deg, transparent 48.5%, rgba(255, 255, 255, 0.5) 49%, transparent 49.6%),
+    linear-gradient(-24deg, transparent 63.5%, rgba(255, 255, 255, 0.35) 64%, transparent 64.5%);
+  pointer-events: none;
+}
+
+/* ── Calendar handwriting, near the end ── */
+.cal-note {
+  position: absolute; left: 3px; right: 3px; bottom: 2px; z-index: 2;
+  font-family: Georgia, serif; font-style: italic;
+  font-size: 0.42rem; color: #6b3428; text-align: center;
+  transform: rotate(-2deg);
+  animation: fadeIn 3s;
+}
+
+/* ── Laptop wallpaper: a memory behind the text ── */
+.zv-laptop-screen { position: relative; }
+.laptop-wallpaper {
+  position: absolute; inset: 0; opacity: 0.22;
+  transition: background 5s ease, opacity 5s ease;
+  pointer-events: none;
+}
+body.phase-0 .laptop-wallpaper {
+  background: linear-gradient(to top, #2a3a2e 30%, #4a5a6e 30.5%, #6a7a8a 100%);
+}
+body.phase-1 .laptop-wallpaper {
+  background:
+    repeating-linear-gradient(100deg, transparent 0 18px, rgba(190, 205, 230, 0.12) 18px 19px),
+    linear-gradient(#232b3d, #141a28);
+}
+body.phase-2 .laptop-wallpaper {
+  background:
+    radial-gradient(circle at 50% 62%, rgba(230, 230, 225, 0.18) 0 8%, transparent 9%),
+    linear-gradient(#e0e0dc, #b9b9b4);
+  opacity: 0.14;
+}
+
+/* ── Clock rewind moment ── */
+.zv-hand.rewinding, .clock-hand.rewinding { transition: transform 1.4s cubic-bezier(0.3, 0, 0.2, 1) !important; }
+
+/* ── Flashbacks: brief, abstract, silent scenes ── */
+#flashback {
+  position: fixed; inset: 0; z-index: 150;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 40px; cursor: pointer;
+  background: #060708;
+  animation: fbIn 1.4s var(--ease);
+}
+#flashback.leaving { animation: fadeOut 0.8s var(--ease) forwards; }
+@keyframes fbIn { from { opacity: 0; } to { opacity: 1; } }
+.fb-scene {
+  position: relative; width: 340px; height: 200px; max-width: 84vw;
+  overflow: hidden; border-radius: 4px;
+  filter: saturate(0.55) contrast(0.95);
+  animation: fbDrift 9s ease-in-out both;
+}
+@keyframes fbDrift { from { transform: scale(1.06); } to { transform: scale(1); } }
+.fb-a, .fb-b, .fb-c { position: absolute; }
+.fb-text {
+  font-family: Georgia, serif; font-style: italic;
+  color: #cfc9bc; font-size: 1.05rem; letter-spacing: 0.06em;
+  max-width: 480px; text-align: center; line-height: 1.8; padding: 0 20px;
+  animation: endLine 2.2s var(--ease) 0.8s both;
+}
+.fb-skip {
+  position: absolute; bottom: 30px;
+  font-size: 0.62rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.25);
+}
+
+/* scene: train platform at dusk */
+.fb-train { background: linear-gradient(#2a3242 55%, #1a1f28 55%); }
+.fb-train .fb-a { left: 0; right: 0; top: 55%; height: 5px; background: #444d5c; }         /* platform edge */
+.fb-train .fb-b { left: -60%; top: 30%; width: 55%; height: 24%; background: linear-gradient(#3a4454, #262d38); border-radius: 4px; animation: fbTrain 8s linear both; }
+.fb-train .fb-c { right: 18%; top: 40%; width: 12px; height: 15%; background: #14171d; border-radius: 6px 6px 0 0; } /* a figure, waiting */
+@keyframes fbTrain { to { left: 120%; } }
+
+/* scene: a phone ringing in an office */
+.fb-phone { background: linear-gradient(#22262e, #14171d); }
+.fb-phone .fb-a { left: 30%; top: 40%; width: 40%; height: 8px; background: #3a4048; border-radius: 4px; }  /* desk line */
+.fb-phone .fb-b { left: 44%; top: 26%; width: 12%; height: 14%; background: #4a5058; border-radius: 3px; animation: fbRing 0.7s ease-in-out infinite; }
+@keyframes fbRing { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+
+/* scene: a birthday candle */
+.fb-cake { background: radial-gradient(circle at 50% 60%, #3a2f22 0%, #17130d 70%); }
+.fb-cake .fb-a { left: 46%; top: 52%; width: 8%; height: 20%; background: #d8cdb4; border-radius: 2px; }     /* candle */
+.fb-cake .fb-b { left: 48.5%; top: 42%; width: 3%; height: 9%; background: radial-gradient(#ffdf9e, #d89a4a); border-radius: 50% 50% 40% 40%; animation: fbFlame 1.6s ease-in-out infinite; }
+@keyframes fbFlame { 0%, 100% { transform: scaleY(1); opacity: 1; } 50% { transform: scaleY(1.25) translateY(-2px); opacity: 0.8; } }
+
+/* scene: rain on a street at night */
+.fb-rain { background: linear-gradient(#1a2028 60%, #10141a 60%); }
+.fb-rain .fb-a { inset: 0; background: repeating-linear-gradient(104deg, transparent 0 12px, rgba(200, 215, 240, 0.14) 12px 13px); animation: rainStreak 0.5s linear infinite; }
+.fb-rain .fb-b { left: 20%; top: 60%; width: 60%; height: 2px; background: rgba(200, 215, 240, 0.25); filter: blur(2px); }  /* wet reflection */
+
+/* scene: the white room, glimpsed early */
+.fb-white { background: radial-gradient(circle at 50% 45%, #f2f2ef 0%, #cfcfca 90%); }
+.fb-white .fb-a { left: 46%; top: 40%; width: 4px; height: 32%; background: #35352f; }                        /* chair back */
+.fb-white .fb-b { left: 40%; top: 58%; width: 20%; height: 4px; background: #3f3f38; }                        /* chair seat */
+.fb-white .fb-c { left: 42%; top: 60%; width: 3px; height: 16%; background: #35352f; box-shadow: 46px 0 #35352f; }
+
+/* ── Notebook annotations that arrive later ── */
+.nb-anno { color: #a8763f; font-family: Georgia, serif; }
+.nb-entry.nb-strange b { color: #a8763f; }
+
+@media (max-width: 900px) { .fb-scene { height: 160px; } }
