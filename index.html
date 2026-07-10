@@ -64,7 +64,21 @@
       <span id="timer">00:00</span>
       <button id="btn-hint" class="hud-btn" title="Get a hint">Hint</button>
       <button id="btn-restart" class="hud-btn" title="Restart game">Restart</button>
-      <button id="btn-mute" class="hud-btn" title="Toggle sound">Sound</button>
+      <button id="btn-mute" class="hud-btn" title="Audio settings">Audio</button>
+    </div>
+  </div>
+
+  <!-- Audio settings panel -->
+  <div id="audio-panel" class="hidden">
+    <div class="audio-row">
+      <label>Ambience</label>
+      <input type="range" id="vol-amb" min="0" max="100" value="80">
+      <button id="mute-amb" class="btn-small">Mute</button>
+    </div>
+    <div class="audio-row">
+      <label>Effects</label>
+      <input type="range" id="vol-sfx" min="0" max="100" value="80">
+      <button id="mute-sfx" class="btn-small">Mute</button>
     </div>
   </div>
 
@@ -201,6 +215,11 @@
     <!-- Navigation arrows -->
     <button id="nav-left" class="nav-arrow" aria-label="Turn left">&#10094;</button>
     <button id="nav-right" class="nav-arrow" aria-label="Turn right">&#10095;</button>
+
+    <!-- Atmosphere effect layers -->
+    <div id="fx-dust"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="fx-vignette"></div>
+    <div id="fx-lightning"></div>
   </div>
 
   <!-- ═══════════ ZOOM VIEWS ═══════════ -->
@@ -239,6 +258,11 @@
         <div class="zv-desk-surface">
           <div class="zv-package" id="desk-package" title="Mysterious package"></div>
           <div class="zv-laptop-mini" id="desk-laptop-link" title="Laptop"></div>
+          <div class="zv-frame" id="desk-frame" title="Photo frame"><div class="frame-photo hidden" id="frame-photo"></div></div>
+          <div class="zv-calendar" id="desk-calendar" title="Calendar">
+            <span class="cal-month">OCT</span>
+            <span class="cal-circle hidden" id="cal-circle"></span>
+          </div>
         </div>
         <div class="zv-drawer locked" id="desk-drawer" title="Locked drawer">
           <div class="zv-drawer-pull"></div>
@@ -314,7 +338,10 @@
     <div class="zoom-view hidden" id="zoom-table">
       <h2>Coffee Table</h2>
       <div class="zv-table">
-        <div class="zv-table-top"><div class="zv-envelope" id="envelope" title="An envelope"></div></div>
+        <div class="zv-table-top">
+          <div class="zv-envelope" id="envelope" title="An envelope"></div>
+          <div class="zv-mug" id="table-mug" title="Coffee mug"><div class="mug-steam"></div></div>
+        </div>
         <div class="zv-keypad-drawer" id="keypad-drawer">
           <div class="keypad" id="keypad">
             <div class="keypad-display" id="keypad-display">----</div>
