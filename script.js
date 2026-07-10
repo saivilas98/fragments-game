@@ -2213,7 +2213,7 @@ const Fragments = {
   },
 
   /* ── Screens ── */
-  SCREENS: ["title-main", "title-continue", "title-select", "title-credits", "title-difficulty"],
+  SCREENS: ["title-main", "title-continue", "title-select", "title-difficulty"],
   showScreen(id) {
     this.SCREENS.forEach((s) => hide($(s)));
     show($(id));
@@ -2286,10 +2286,6 @@ $("menu-memories").addEventListener("click", () => { Sound.ensure(); openArchive
 $("menu-settings").addEventListener("click", () => {
   Sound.ensure(); Sound.click();
   $("audio-panel").classList.toggle("hidden");
-});
-$("menu-credits").addEventListener("click", () => {
-  Sound.ensure(); Sound.click();
-  Fragments.showScreen("title-credits");
 });
 document.querySelectorAll(".menu-back").forEach((b) =>
   b.addEventListener("click", () => { Sound.click(); Fragments.showScreen("title-main"); Fragments.refreshMenu(); }));
