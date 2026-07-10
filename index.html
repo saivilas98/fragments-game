@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Apartment — An Escape Room</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════ TITLE SCREEN ═══════════ -->
+<div id="title-screen">
+  <div class="title-inner" id="title-main">
+    <h1>THE APARTMENT</h1>
+    <p class="title-sub">You wake up alone in an apartment you almost remember.<br>The door is locked. On the coffee table, an envelope.</p>
+    <button id="btn-start" class="btn-primary">Begin</button>
+  </div>
+
+  <!-- Continue / New game choice (shown when a save exists) -->
+  <div class="title-inner hidden" id="title-continue">
+    <h1>WELCOME BACK</h1>
+    <p class="title-sub" id="continue-sub">An unfinished escape was found.</p>
+    <div class="title-btn-row">
+      <button id="btn-continue" class="btn-primary">Continue Previous Game</button>
+      <button id="btn-newgame" class="btn-primary ghost">Start New Game</button>
+    </div>
+  </div>
+
+  <!-- Difficulty selection -->
+  <div class="title-inner hidden" id="title-difficulty">
+    <h1 class="diff-heading">CHOOSE YOUR ESCAPE</h1>
+    <div class="diff-cards">
+      <button class="diff-card" data-diff="easy">
+        <span class="diff-name">Easy</span>
+        <span class="diff-desc">Unlimited hints &middot; guided glow<br>No timer pressure<br>Labels always visible</span>
+      </button>
+      <button class="diff-card recommended" data-diff="normal">
+        <span class="diff-tag">Recommended</span>
+        <span class="diff-name">Normal</span>
+        <span class="diff-desc">3 hints &middot; subtle highlights<br>Timer enabled<br>The intended experience</span>
+      </button>
+      <button class="diff-card" data-diff="expert">
+        <span class="diff-name">Expert</span>
+        <span class="diff-desc">No hints &middot; no highlights<br>5 attempts per keypad<br>Ranked completion</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ GAME ═══════════ -->
+<div id="game" class="hidden">
+
+  <!-- Top HUD -->
+  <div id="hud">
+    <div class="hud-left">
+      <span id="wall-name">FRONT WALL</span>
+      <span id="diff-badge"></span>
+    </div>
+    <div class="hud-center">
+      <div id="progress-track"><div id="progress-fill"></div></div>
+      <span id="progress-label">0 / 12</span>
+    </div>
+    <div class="hud-right">
+      <span id="timer">00:00</span>
+      <button id="btn-hint" class="hud-btn" title="Get a hint">Hint</button>
+      <button id="btn-restart" class="hud-btn" title="Restart game">Restart</button>
+      <button id="btn-mute" class="hud-btn" title="Toggle sound">Sound</button>
+    </div>
+  </div>
+
+  <!-- Room viewport: four walls -->
+  <div id="viewport">
+
+    <!-- ── FRONT WALL: exit door + painting ── -->
+    <section class="wall" id="wall-front">
+      <div class="wall-bg"></div>
+      <div class="floor"></div>
+      <div class="ceiling-light"></div>
+
+      <div class="hotspot door" id="obj-door" data-zoom="zoom-door" title="Exit door">
+        <div class="door-frame">
+          <div class="door-panel">
+            <div class="door-inset top"></div>
+            <div class="door-inset bottom"></div>
+            <div class="door-handle"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hotspot painting" id="obj-painting" data-zoom="zoom-painting" title="Painting">
+        <div class="painting-frame">
+          <div class="painting-canvas">
+            <div class="p-shape p1"></div>
+            <div class="p-shape p2"></div>
+            <div class="p-shape p3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hotspot rug-front" id="obj-rug-front" title="Rug"></div>
+    </section>
+
+    <!-- ── LEFT WALL: desk, laptop, bookshelf ── -->
+    <section class="wall hidden" id="wall-left">
+      <div class="wall-bg"></div>
+      <div class="floor"></div>
+      <div class="ceiling-light"></div>
+
+      <div class="hotspot bookshelf" id="obj-bookshelf" data-zoom="zoom-bookshelf" title="Bookshelf">
+        <div class="shelf-unit">
+          <div class="shelf-row">
+            <div class="mini-book b-green"></div><div class="mini-book b-blue"></div>
+            <div class="mini-book b-red"></div><div class="mini-book b-gold"></div>
+            <div class="mini-book b-grey"></div>
+          </div>
+          <div class="shelf-row">
+            <div class="mini-book b-grey tall"></div><div class="mini-book b-blue"></div>
+            <div class="mini-book b-grey"></div><div class="mini-book b-red tall"></div>
+          </div>
+          <div class="shelf-row">
+            <div class="mini-book b-gold"></div><div class="mini-book b-grey"></div>
+            <div class="mini-book b-green tall"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hotspot desk" id="obj-desk" data-zoom="zoom-desk" title="Desk">
+        <div class="desk-top"></div>
+        <div class="desk-leg l"></div>
+        <div class="desk-leg r"></div>
+        <div class="desk-drawer-front"><div class="drawer-pull"></div></div>
+        <div class="desk-package"></div>
+        <div class="desk-laptop">
+          <div class="lap-screen"></div>
+          <div class="lap-base"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RIGHT WALL: sofa, coffee table, window ── -->
+    <section class="wall hidden" id="wall-right">
+      <div class="wall-bg"></div>
+      <div class="floor"></div>
+      <div class="ceiling-light"></div>
+
+      <div class="hotspot window" id="obj-window" data-zoom="zoom-window" title="Window">
+        <div class="window-frame">
+          <div class="pane"></div><div class="pane"></div>
+          <div class="pane"></div><div class="pane"></div>
+        </div>
+      </div>
+
+      <div class="hotspot sofa" id="obj-sofa" data-zoom="zoom-sofa" title="Sofa">
+        <div class="sofa-back"></div>
+        <div class="sofa-seat">
+          <div class="cushion"></div><div class="cushion"></div><div class="cushion"></div>
+        </div>
+        <div class="sofa-arm l"></div><div class="sofa-arm r"></div>
+        <div class="sofa-leg l"></div><div class="sofa-leg r"></div>
+      </div>
+
+      <div class="hotspot coffee-table" id="obj-table" data-zoom="zoom-table" title="Coffee table">
+        <div class="table-top"></div>
+        <div class="table-drawer"><div class="keypad-dot"></div></div>
+        <div class="table-leg l"></div><div class="table-leg r"></div>
+      </div>
+
+      <div class="hotspot rug-right" id="obj-rug-right" data-zoom="zoom-floorboard" title="Rug"></div>
+    </section>
+
+    <!-- ── BACK WALL: clock, safe, plant ── -->
+    <section class="wall hidden" id="wall-back">
+      <div class="wall-bg"></div>
+      <div class="floor"></div>
+      <div class="ceiling-light"></div>
+
+      <div class="hotspot clock" id="obj-clock" data-zoom="zoom-clock" title="Wall clock">
+        <div class="clock-face">
+          <div class="clock-hand hour"></div>
+          <div class="clock-hand minute"></div>
+          <div class="clock-center"></div>
+        </div>
+      </div>
+
+      <div class="hotspot safe" id="obj-safe" data-zoom="zoom-safe" title="Safe">
+        <div class="safe-body">
+          <div class="safe-dial"></div>
+          <div class="safe-handle"></div>
+        </div>
+      </div>
+
+      <div class="hotspot plant" id="obj-plant" data-zoom="zoom-plant" title="Plant">
+        <div class="plant-leaves">
+          <div class="leaf l1"></div><div class="leaf l2"></div>
+          <div class="leaf l3"></div><div class="leaf l4"></div><div class="leaf l5"></div>
+        </div>
+        <div class="plant-pot"></div>
+      </div>
+    </section>
+
+    <!-- Navigation arrows -->
+    <button id="nav-left" class="nav-arrow" aria-label="Turn left">&#10094;</button>
+    <button id="nav-right" class="nav-arrow" aria-label="Turn right">&#10095;</button>
+  </div>
+
+  <!-- ═══════════ ZOOM VIEWS ═══════════ -->
+  <div id="zoom-layer" class="hidden">
+    <button id="zoom-back" class="btn-back">&larr; Back to room</button>
+
+    <!-- Door -->
+    <div class="zoom-view hidden" id="zoom-door">
+      <h2>Exit Door</h2>
+      <div class="zv-door">
+        <div class="zv-door-panel">
+          <div class="zv-lockplate" id="door-lock"><div class="zv-keyhole"></div></div>
+          <div class="zv-handle-big"></div>
+        </div>
+      </div>
+      <p class="zv-caption" id="door-caption">A heavy deadbolt. It needs a very specific key.</p>
+    </div>
+
+    <!-- Painting -->
+    <div class="zoom-view hidden" id="zoom-painting">
+      <h2>Painting</h2>
+      <div class="zv-painting" id="painting-swing">
+        <div class="zv-painting-canvas">
+          <div class="p-shape p1"></div><div class="p-shape p2"></div><div class="p-shape p3"></div>
+        </div>
+      </div>
+      <div class="zv-painting-secret hidden" id="painting-secret"></div>
+      <div class="collectible coin hidden" id="col-coin3" title="Something glints on the frame ledge"></div>
+      <p class="zv-caption" id="painting-caption">Abstract geometry. One corner sits slightly away from the wall&hellip;</p>
+    </div>
+
+    <!-- Desk -->
+    <div class="zoom-view hidden" id="zoom-desk">
+      <h2>Desk</h2>
+      <div class="zv-desk">
+        <div class="zv-desk-surface">
+          <div class="zv-package" id="desk-package" title="Mysterious package"></div>
+          <div class="zv-laptop-mini" id="desk-laptop-link" title="Laptop"></div>
+        </div>
+        <div class="zv-drawer locked" id="desk-drawer" title="Locked drawer">
+          <div class="zv-drawer-pull"></div>
+          <div class="zv-drawer-contents hidden">
+            <div class="item-usb" id="drawer-usb" title="USB drive"></div>
+            <div class="item-sticky" id="drawer-sticky" title="Sticky note"></div>
+          </div>
+        </div>
+      </div>
+      <p class="zv-caption" id="desk-caption">A clean walnut desk. The drawer is locked with a small brass lock.</p>
+    </div>
+
+    <!-- Laptop -->
+    <div class="zoom-view hidden" id="zoom-laptop">
+      <h2>Laptop</h2>
+      <div class="zv-laptop">
+        <div class="zv-laptop-screen" id="laptop-screen">
+          <div class="laptop-msg" id="laptop-msg">NO BOOT DEVICE FOUND</div>
+          <div class="laptop-login hidden" id="laptop-login">
+            <p>ENTER PASSWORD</p>
+            <input type="text" id="pw-input" maxlength="12" autocomplete="off" spellcheck="false">
+            <button id="pw-submit" class="btn-small">Enter</button>
+            <p class="pw-error hidden" id="pw-error">ACCESS DENIED</p>
+          </div>
+          <div class="laptop-unlocked hidden" id="laptop-files">
+            <p class="file-line">&#9656; safe_combination.txt</p>
+            <p class="file-content" id="laptop-combo"></p>
+            <p class="file-line file-link" id="laptop-draft" title="Open the unsent draft">&#9656; draft_unsent.txt</p>
+          </div>
+        </div>
+        <div class="zv-laptop-base"><div class="zv-usb-port" id="usb-port" title="USB port"></div></div>
+      </div>
+      <p class="zv-caption" id="laptop-caption">The laptop is on, but has nothing to boot from.</p>
+    </div>
+
+    <!-- Bookshelf -->
+    <div class="zoom-view hidden" id="zoom-bookshelf">
+      <h2>Bookshelf</h2>
+      <div class="zv-shelf">
+        <div class="zv-shelf-row" id="puzzle-books">
+          <div class="big-book bk-red" data-color="red"><span>ASHES</span></div>
+          <div class="big-book bk-gold" data-color="gold"><span>AURUM</span></div>
+          <div class="big-book bk-green" data-color="green"><span>ORIGIN</span></div>
+          <div class="big-book bk-blue" data-color="blue"><span>TIDES</span></div>
+        </div>
+        <div class="zv-shelf-row">
+          <div class="big-book bk-grey" id="loose-book" title="A book sticks out slightly"><span>NOTES</span></div>
+          <div class="big-book bk-grey2"><span>VOID</span></div>
+          <div class="big-book bk-grey" id="echo-book" title="ECHO"><span>ECHO</span></div>
+        </div>
+        <div class="shelf-key hidden" id="shelf-key" title="Small brass key"></div>
+      </div>
+      <p class="zv-caption" id="shelf-caption">Four colored books on top look movable. One grey book below sticks out.</p>
+    </div>
+
+    <!-- Sofa -->
+    <div class="zoom-view hidden" id="zoom-sofa">
+      <h2>Sofa</h2>
+      <div class="zv-sofa">
+        <div class="zv-sofa-back"></div>
+        <div class="zv-cushions">
+          <div class="zv-cushion" data-c="0"></div>
+          <div class="zv-cushion" data-c="1"></div>
+          <div class="zv-cushion" data-c="2"></div>
+        </div>
+        <div class="item-screwdriver hidden" id="sofa-screwdriver" title="Screwdriver"></div>
+        <div class="collectible clipping hidden" id="col-clipping" title="Newspaper clipping"></div>
+      </div>
+      <p class="zv-caption" id="sofa-caption">A pristine linen sofa. The cushions can be lifted.</p>
+    </div>
+
+    <!-- Coffee table (keypad drawer) -->
+    <div class="zoom-view hidden" id="zoom-table">
+      <h2>Coffee Table</h2>
+      <div class="zv-table">
+        <div class="zv-table-top"><div class="zv-envelope" id="envelope" title="An envelope"></div></div>
+        <div class="zv-keypad-drawer" id="keypad-drawer">
+          <div class="keypad" id="keypad">
+            <div class="keypad-display" id="keypad-display">----</div>
+            <div class="keypad-grid">
+              <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+              <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+              <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+              <button data-k="C">C</button><button data-k="0">0</button><button data-k="E">&#10003;</button>
+            </div>
+          </div>
+          <div class="zv-drawer-contents hidden" id="table-drawer-contents">
+            <div class="item-masterkey" id="table-masterkey" title="Master key"></div>
+          </div>
+        </div>
+      </div>
+      <p class="zv-caption" id="table-caption">A drawer sealed with an electronic 4-digit keypad.</p>
+    </div>
+
+    <!-- Window -->
+    <div class="zoom-view hidden" id="zoom-window">
+      <h2>Window</h2>
+      <div class="zv-window">
+        <div class="zv-pane"></div><div class="zv-pane"></div>
+        <div class="zv-pane"></div><div class="zv-pane"></div>
+      </div>
+      <div class="zv-sill"><div class="collectible photo" id="col-photo2" title="A photograph on the sill"></div></div>
+      <p class="zv-caption">Sealed shut. Outside, only fog. No city, no street. Nothing.</p>
+    </div>
+
+    <!-- Clock -->
+    <div class="zoom-view hidden" id="zoom-clock">
+      <h2>Wall Clock</h2>
+      <div class="zv-clock">
+        <div class="zv-clock-face" id="zv-clock-face">
+          <div class="tick t12"></div><div class="tick t3"></div>
+          <div class="tick t6"></div><div class="tick t9"></div>
+          <div class="zv-hand hour" id="clock-hour"></div>
+          <div class="zv-hand minute" id="clock-minute"></div>
+          <div class="zv-clock-center"></div>
+        </div>
+        <div class="zv-clock-panel" id="clock-panel" title="Battery panel">
+          <div class="panel-screw"></div>
+          <div class="battery-slot hidden" id="battery-slot"></div>
+        </div>
+      </div>
+      <p class="zv-caption" id="clock-caption">The clock is dead. A small panel on its side is held by a screw.</p>
+    </div>
+
+    <!-- Safe -->
+    <div class="zoom-view hidden" id="zoom-safe">
+      <h2>Safe</h2>
+      <div class="zv-safe">
+        <div class="zv-safe-door" id="safe-door">
+          <div class="safe-display" id="safe-display">- - - -</div>
+          <div class="safe-keys">
+            <button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button>
+            <button data-s="4">4</button><button data-s="5">5</button><button data-s="6">6</button>
+            <button data-s="7">7</button><button data-s="8">8</button><button data-s="9">9</button>
+            <button data-s="C">C</button><button data-s="0">0</button><button data-s="E">&#10003;</button>
+          </div>
+        </div>
+        <div class="zv-safe-inside hidden" id="safe-inside">
+          <div class="item-battery" id="safe-battery" title="Battery"></div>
+          <div class="collectible coin" id="col-coin4" title="An old coin"></div>
+        </div>
+      </div>
+      <p class="zv-caption" id="safe-caption">A brushed-steel safe with a digital combination pad.</p>
+    </div>
+
+    <!-- Plant -->
+    <div class="zoom-view hidden" id="zoom-plant">
+      <h2>Plant</h2>
+      <div class="zv-plant">
+        <div class="zv-leaves">
+          <div class="zv-leaf l1"></div><div class="zv-leaf l2"></div>
+          <div class="zv-leaf l3"></div><div class="zv-leaf l4"></div>
+        </div>
+        <div class="zv-pot" id="plant-pot" title="Look closer at the soil"></div>
+        <div class="collectible coin hidden" id="col-coin2" title="An old coin in the soil"></div>
+      </div>
+      <p class="zv-caption" id="plant-caption">A monstera in a ceramic pot. The soil looks recently disturbed.</p>
+    </div>
+
+    <!-- Package -->
+    <div class="zoom-view hidden" id="zoom-package">
+      <h2>The Package</h2>
+      <div class="zv-package-big" id="package-box">
+        <div class="package-lid"></div>
+        <div class="package-card hidden" id="package-card">
+          <p>&ldquo;Everything you need is already in this room.<br>
+          Start with a story that doesn't belong.&rdquo;</p>
+        </div>
+        <div class="collectible journal hidden" id="col-journal" title="A journal page tucked beneath the card"></div>
+      </div>
+      <p class="zv-caption" id="package-caption">A matte black box with no label. Click to open it.</p>
+    </div>
+
+    <!-- Secret: loose floorboard under the right-wall rug -->
+    <div class="zoom-view hidden" id="zoom-floorboard">
+      <h2>Beneath the Rug</h2>
+      <div class="zv-floorboard" id="floorboard">
+        <div class="board-lines"></div>
+        <div class="board-dial hidden" id="board-dial">
+          <div class="keypad-display" id="board-display">----</div>
+          <div class="keypad-grid">
+            <button data-b="1">1</button><button data-b="2">2</button><button data-b="3">3</button>
+            <button data-b="4">4</button><button data-b="5">5</button><button data-b="6">6</button>
+            <button data-b="7">7</button><button data-b="8">8</button><button data-b="9">9</button>
+            <button data-b="C">C</button><button data-b="0">0</button><button data-b="E">&#10003;</button>
+          </div>
+        </div>
+        <div class="board-letter hidden" id="board-letter" title="A sealed letter"></div>
+      </div>
+      <p class="zv-caption" id="floorboard-caption">One floorboard sits a hair higher than the rest. A tiny brass dial is set into it.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════ INVENTORY ═══════════ -->
+  <div id="inventory">
+    <span class="inv-label">INVENTORY</span>
+    <div id="inv-slots"></div>
+    <div class="inv-right">
+      <span id="collectible-count" title="Collectibles found"></span>
+      <button id="btn-notebook" class="hud-btn" title="Notebook (N)">Notebook</button>
+    </div>
+  </div>
+
+  <!-- Notebook overlay -->
+  <div id="notebook-overlay" class="hidden">
+    <div class="notebook-panel">
+      <div class="notebook-head">
+        <h3>FIELD NOTES</h3>
+        <button id="notebook-close" class="btn-small">Close</button>
+      </div>
+      <div id="notebook-entries"><p class="nb-empty">Nothing recorded yet. Clues you discover will appear here automatically.</p></div>
+    </div>
+  </div>
+
+  <!-- Note reader overlay -->
+  <div id="note-overlay" class="hidden">
+    <div class="note-paper" id="note-paper"></div>
+    <p class="note-close-hint">Click anywhere to close</p>
+  </div>
+
+  <!-- Toast messages -->
+  <div id="toast" class="hidden"></div>
+
+  <!-- Achievement toast -->
+  <div id="achievement-toast" class="hidden">
+    <span class="ach-label">ACHIEVEMENT</span>
+    <span id="achievement-name"></span>
+  </div>
+
+  <!-- Hint panel -->
+  <div id="hint-panel" class="hidden">
+    <p id="hint-text"></p>
+    <button id="hint-close" class="btn-small">Close</button>
+  </div>
+</div>
+
+<!-- ═══════════ WHITE ROOM ═══════════ -->
+<div id="white-room" class="hidden">
+  <div class="white-chair">
+    <div class="chair-back"></div>
+    <div class="chair-seat"></div>
+    <div class="chair-leg a"></div><div class="chair-leg b"></div>
+  </div>
+  <p class="white-voice" id="white-voice">&ldquo;Session Complete.&rdquo;</p>
+  <button id="btn-white-continue" class="btn-primary dark">Continue</button>
+</div>
+
+<!-- ═══════════ ENDING ═══════════ -->
+<div id="ending" class="hidden">
+  <div class="ending-inner">
+    <p class="end-line l0" id="end-ending-title"></p>
+    <p class="end-line l1">The room is gone.</p>
+    <p class="end-line l2">Every puzzle was a moment you had already lived.</p>
+    <p class="end-line l3">An escape, an experiment, a therapy, a memory &mdash; you may never know which.</p>
+    <p class="end-line l2b hidden" id="end-secret-text"></p>
+
+    <div class="end-stats end-line l4" id="end-stats"></div>
+    <div class="end-achievements end-line l4" id="end-achievements"></div>
+
+    <div class="title-btn-row end-line l5">
+      <button id="btn-replay" class="btn-primary">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

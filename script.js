@@ -1,0 +1,1260 @@
+/* ═══════════════════════════════════════════════
+   THE APARTMENT — game logic (V2)
+   Vanilla JS. State machine + inventory + puzzles
+   + difficulty, randomization, achievements,
+   notebook, save/continue, endings, stats.
+   ═══════════════════════════════════════════════ */
+
+"use strict";
+
+/* ───────── Helpers ───────── */
+const $ = (id) => document.getElementById(id);
+const show = (el) => el.classList.remove("hidden");
+const hide = (el) => el.classList.add("hidden");
+const SAVE_KEY = "apartment_save_v2";
+const ACH_KEY = "apartment_achievements_v2";
+const BEST_KEY = "apartment_best_v2";
+
+/* ───────── Sound (WebAudio, no files) ───────── */
+const Sound = {
+  ctx: null,
+  muted: false,
+  ensure() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx.state === "suspended") this.ctx.resume();
+  },
+  tone(f0, f1, dur, type = "sine", vol = 0.15, delay = 0) {
+    if (this.muted) return;
+    this.ensure();
+    const t = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  },
+  click()   { this.tone(1200, 900, 0.06, "square", 0.05); },
+  pickup()  { this.tone(520, 880, 0.18, "sine", 0.14); this.tone(880, 1320, 0.2, "sine", 0.1, 0.1); },
+  drawer()  { this.tone(180, 90, 0.3, "triangle", 0.12); },
+  keypad()  { this.tone(700, 700, 0.07, "square", 0.06); },
+  error()   { this.tone(240, 140, 0.25, "sawtooth", 0.08); },
+  unlock()  { this.tone(660, 990, 0.15, "sine", 0.14); this.tone(990, 1480, 0.25, "sine", 0.12, 0.12); },
+  safe()    { this.tone(140, 70, 0.4, "triangle", 0.16); this.tone(500, 1000, 0.35, "sine", 0.1, 0.3); },
+  door()    { this.tone(100, 55, 0.8, "triangle", 0.18); this.tone(440, 880, 0.6, "sine", 0.1, 0.5); },
+  page()    { this.tone(2000, 800, 0.12, "triangle", 0.04); },
+  tick()    { this.tone(1500, 1400, 0.03, "square", 0.05); },
+  fanfare() { this.tone(660, 660, 0.12, "sine", 0.12); this.tone(880, 880, 0.12, "sine", 0.12, 0.13);
+              this.tone(1100, 1320, 0.3, "sine", 0.12, 0.26); },
+};
+
+/* ═══════════ PUZZLE GENERATION ═══════════
+   Every value derives from one generation pass so
+   clues can never disagree with their answers.  */
+const PASSWORDS = ["VELVET", "MARBLE", "EMBER", "COBALT", "ORCHID", "SAFFRON", "INDIGO", "AMBER", "ONYX", "JUNIPER"];
+const rnd = (n) => Math.floor(Math.random() * n);
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const randDigits = (n) => Array.from({ length: n }, () => rnd(10)).join("");
+
+function generatePuzzles() {
+  const hour = 10 + rnd(3);          // 10–12 so the clock code is always 4 digits
+  const minute = 10 + rnd(50);       // 10–59
+  return {
+    bookOrder: shuffle(["green", "blue", "red", "gold"]),
+    password: PASSWORDS[rnd(PASSWORDS.length)],
+    safeCode: randDigits(4),
+    clockHour: hour,
+    clockMinute: minute,
+    tableCode: String(hour) + String(minute).padStart(2, "0"),
+    secretCode: randDigits(4),       // spread across the four hidden coins
+  };
+}
+
+// Human-readable book clue built from the generated order.
+const COLOR_WORD = { green: "Green", blue: "Blue", red: "Crimson", gold: "Gold" };
+function bookClueHTML(order) {
+  const [a, b, c, d] = order.map((k) => COLOR_WORD[k]);
+  return `&ldquo;Four birthdays. Four books. Put them back the way the years fell:<br><br>
+    <b>${a} began the story.</b><br>
+    <b>${b} followed close behind.</b><br>
+    <b>${c} stood third in line.</b><br>
+    <b>${d} was the last one given.</b>&rdquo;<br><br>
+    <i>Beneath, smaller: &ldquo;You never opened the last one.&rdquo;</i>`;
+}
+const fmtCode = (code, sep = " · ") => code.split("").join(sep);
+const fmtClock = (g) => g.clockHour + ":" + String(g.clockMinute).padStart(2, "0");
+
+/* ═══════════ STATE ═══════════ */
+const PROGRESS_FLAGS = [
+  "packageOpened", "noteFound", "booksArranged", "drawerUnlocked",
+  "paintingMoved", "usbInserted", "laptopUnlocked", "safeOpened",
+  "panelOpened", "batteryInserted", "tableUnlocked", "escaped",
+];
+const ZOOM_IDS = ["zoom-door", "zoom-painting", "zoom-desk", "zoom-laptop", "zoom-bookshelf",
+  "zoom-sofa", "zoom-table", "zoom-window", "zoom-clock", "zoom-safe", "zoom-plant",
+  "zoom-package", "zoom-floorboard"];
+const DOC_IDS = ["envelope", "card", "notepage", "sticky", "email", "journal", "clipping", "photo_echo", "photo_sill"];
+const COLLECTIBLES = {
+  coin1:      { el: null,           name: "Old coin (I)" },
+  coin2:      { el: "col-coin2",    name: "Old coin (II)" },
+  coin3:      { el: "col-coin3",    name: "Old coin (III)" },
+  coin4:      { el: "col-coin4",    name: "Old coin (IV)" },
+  photo_echo: { el: null,           name: "Faded photograph" },
+  photo_sill: { el: "col-photo2",   name: "Window photograph" },
+  clipping:   { el: "col-clipping", name: "Newspaper clipping" },
+  journal:    { el: "col-journal",  name: "Journal page" },
+};
+
+let state;
+function freshState(difficulty) {
+  return {
+    version: 2,
+    difficulty,                    // "easy" | "normal" | "expert"
+    gen: generatePuzzles(),
+    wall: 0,
+    // core puzzle flags (12 progress steps)
+    packageOpened: false, noteFound: false, booksArranged: false, drawerUnlocked: false,
+    paintingMoved: false, usbInserted: false, laptopUnlocked: false, safeOpened: false,
+    panelOpened: false, batteryInserted: false, tableUnlocked: false, escaped: false,
+    screwdriverFound: false,
+    // secret puzzle
+    boardPried: false, secretSolved: false, letterRead: false,
+    inventory: [],
+    // meta / stats
+    inspected: [],                 // zoom ids visited
+    docsRead: [],                  // documents read
+    collected: [],                 // collectible ids
+    notebook: [],                  // { t: "mm:ss", html }
+    hintsUsed: 0,
+    wrongAttempts: 0,
+    attempts: { safe: 5, table: 5, board: 5, laptop: 5 },   // expert only
+    locks: {},                     // keypad id -> unlock timestamp
+    sessionAch: [],                // achievements earned this run
+    hintStage: -1, hintLevel: 0,
+    bookSeq: [], keypadBuf: "", safeBuf: "", boardBuf: "",
+    elapsed: 0,                    // saved play time in ms
+  };
+}
+let startTime = null, timerId = null;
+const elapsedNow = () => state.elapsed + (startTime ? Date.now() - startTime : 0);
+const isEasy = () => state.difficulty === "easy";
+const isExpert = () => state.difficulty === "expert";
+
+/* ═══════════ SAVE / LOAD ═══════════ */
+function save() {
+  if (!state || state.escaped) return;
+  state.elapsed = elapsedNow();
+  if (startTime) startTime = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+}
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    return s && s.version === 2 && !s.escaped ? s : null;
+  } catch (e) { return null; }
+}
+const clearSave = () => localStorage.removeItem(SAVE_KEY);
+const loadJSON = (key, fallback) => {
+  try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
+};
+
+/* ═══════════ ACHIEVEMENTS ═══════════ */
+const ACHIEVEMENTS = {
+  escape_artist: { name: "Escape Artist", desc: "Escape in under 8 minutes" },
+  detective:     { name: "Detective", desc: "Inspect every interactive object" },
+  master_solver: { name: "Master Solver", desc: "Escape without using hints" },
+  perfectionist: { name: "Perfectionist", desc: "Never enter an incorrect code" },
+  curious_mind:  { name: "Curious Mind", desc: "Read every document and note" },
+};
+function award(id) {
+  if (state.sessionAch.includes(id)) return;
+  state.sessionAch.push(id);
+  const all = loadJSON(ACH_KEY, []);
+  if (!all.includes(id)) {
+    all.push(id);
+    localStorage.setItem(ACH_KEY, JSON.stringify(all));
+  }
+  $("achievement-name").textContent = ACHIEVEMENTS[id].name;
+  show($("achievement-toast"));
+  Sound.fanfare();
+  setTimeout(() => hide($("achievement-toast")), 3200);
+  save();
+}
+function checkLiveAchievements() {
+  if (state.inspected.length === ZOOM_IDS.length) award("detective");
+  if (DOC_IDS.every((d) => state.docsRead.includes(d))) award("curious_mind");
+}
+
+/* ═══════════ NOTEBOOK ═══════════ */
+function note(html) {
+  state.notebook.push({ t: formatTime(elapsedNow()), html });
+  renderNotebook();
+  save();
+}
+function renderNotebook() {
+  const box = $("notebook-entries");
+  if (!state.notebook.length) {
+    box.innerHTML = '<p class="nb-empty">Nothing recorded yet. Clues you discover will appear here automatically.</p>';
+    return;
+  }
+  box.innerHTML = state.notebook
+    .map((e) => `<div class="nb-entry"><span class="nb-time">${e.t}</span>${e.html}</div>`)
+    .join("");
+}
+function toggleNotebook(force) {
+  const ov = $("notebook-overlay");
+  const open = force !== undefined ? force : ov.classList.contains("hidden");
+  if (open) { renderNotebook(); show(ov); Sound.page(); } else hide(ov);
+}
+$("btn-notebook").addEventListener("click", () => toggleNotebook());
+$("notebook-close").addEventListener("click", () => toggleNotebook(false));
+$("notebook-overlay").addEventListener("click", (e) => { if (e.target === $("notebook-overlay")) toggleNotebook(false); });
+
+/* ───────── Toast + notes ───────── */
+let toastTimer = null;
+function toast(msg, ms = 2600, memoryStyle) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.toggle("memory", !!memoryStyle);
+  show(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => hide(t), ms);
+}
+// A memory fragment: the story reward for solving a puzzle.
+// Shown as a quiet line, then kept in the notebook under MEMORY.
+function memory(text) {
+  setTimeout(() => {
+    toast(text, 5200, true);
+    Sound.page();
+  }, 900);
+  state.notebook.push({ t: formatTime(elapsedNow()), html: `<b>MEMORY</b> — <i>${text}</i>` });
+  renderNotebook();
+  save();
+}
+function showNote(html) {
+  $("note-paper").innerHTML = html;
+  show($("note-overlay"));
+  Sound.page();
+}
+$("note-overlay").addEventListener("click", () => hide($("note-overlay")));
+function readDoc(id, html) {
+  if (!state.docsRead.includes(id)) state.docsRead.push(id);
+  showNote(html);
+  checkLiveAchievements();
+  save();
+}
+
+/* ───────── Wrong-code handling (shake + expert lockouts) ───────── */
+function registerWrong(pad) {
+  state.wrongAttempts++;
+  Sound.error();
+  $("game").classList.add("shake");
+  setTimeout(() => $("game").classList.remove("shake"), 450);
+  if (isExpert() && pad) {
+    state.attempts[pad] = Math.max(0, state.attempts[pad] - 1);
+    if (state.attempts[pad] === 0) {
+      state.locks[pad] = Date.now() + 30000;
+      state.attempts[pad] = 5;
+      toast("Too many failed attempts. This lock is jammed for 30 seconds.");
+    } else {
+      toast(`Incorrect. ${state.attempts[pad]} attempt${state.attempts[pad] === 1 ? "" : "s"} remaining.`);
+    }
+  }
+  save();
+}
+function padLocked(pad) {
+  if (!isExpert()) return false;
+  if ((state.locks[pad] || 0) > Date.now()) {
+    const s = Math.ceil((state.locks[pad] - Date.now()) / 1000);
+    toast(`The lock is jammed. Try again in ${s}s.`);
+    Sound.error();
+    return true;
+  }
+  return false;
+}
+
+/* ───────── Progress + timer + guide pulse ───────── */
+function updateProgress() {
+  const done = PROGRESS_FLAGS.filter((f) => state[f]).length;
+  $("progress-fill").style.width = (done / PROGRESS_FLAGS.length) * 100 + "%";
+  $("progress-label").textContent = `${done} / ${PROGRESS_FLAGS.length}`;
+  updateGuide();
+  updateCollectibleCount();
+  save();
+}
+function updateCollectibleCount() {
+  $("collectible-count").innerHTML = `<b>${state.collected.length}</b> / 8 FOUND`;
+}
+function startTimer() {
+  startTime = Date.now();
+  if (isEasy()) { hide($("timer")); return; }
+  show($("timer"));
+  $("timer").textContent = formatTime(elapsedNow());
+  timerId = setInterval(() => { $("timer").textContent = formatTime(elapsedNow()); }, 1000);
+}
+function formatTime(ms) {
+  const s = Math.floor(ms / 1000);
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+// Easy mode: gently pulse the wall object tied to the current puzzle.
+const GUIDE_TARGETS = {
+  packageOpened: "obj-desk", noteFound: "obj-bookshelf", booksArranged: "obj-bookshelf",
+  drawerUnlocked: "obj-desk", usbInserted: "obj-desk", paintingMoved: "obj-painting",
+  laptopUnlocked: "obj-desk", safeOpened: "obj-safe", panelOpened: "obj-sofa",
+  batteryInserted: "obj-clock", tableUnlocked: "obj-table", escaped: "obj-door",
+};
+function updateGuide() {
+  document.querySelectorAll(".pulse-guide").forEach((el) => el.classList.remove("pulse-guide"));
+  if (!isEasy()) return;
+  const flag = PROGRESS_FLAGS.find((f) => !state[f]);
+  // For "open the clock panel" the player first needs the screwdriver from the sofa.
+  const target = flag === "panelOpened" && state.inventory.includes("screwdriver")
+    ? "obj-clock" : GUIDE_TARGETS[flag];
+  if (target) $(target).classList.add("pulse-guide");
+}
+
+/* ───────── Walls / navigation ───────── */
+const WALLS = ["front", "left", "right", "back"];
+const WALL_NAMES = ["FRONT WALL", "LEFT WALL", "RIGHT WALL", "BACK WALL"];
+function showWall(idx, dir) {
+  const current = document.querySelector(".wall:not(.hidden)");
+  const next = $("wall-" + WALLS[idx]);
+  if (current === next) { $("wall-name").textContent = WALL_NAMES[idx]; return; }
+  if (current) {
+    current.classList.add(dir === 1 ? "leaving-left" : "leaving-right");
+    setTimeout(() => {
+      current.classList.add("hidden");
+      current.classList.remove("leaving-left", "leaving-right");
+    }, 280);
+  }
+  setTimeout(() => {
+    next.classList.remove("hidden");
+    $("wall-name").textContent = WALL_NAMES[idx];
+  }, current ? 220 : 0);
+  state.wall = idx;
+  Sound.click();
+}
+$("nav-left").addEventListener("click", () => showWall((state.wall + 3) % 4, -1));
+$("nav-right").addEventListener("click", () => showWall((state.wall + 1) % 4, 1));
+
+/* ───────── Keyboard shortcuts ───────── */
+document.addEventListener("keydown", (e) => {
+  if ($("game").classList.contains("hidden")) return;
+  if (e.target.tagName === "INPUT") return;
+  const key = e.key.toLowerCase();
+  if (e.key === "Escape") {
+    if (!$("notebook-overlay").classList.contains("hidden")) return toggleNotebook(false);
+    if (!$("note-overlay").classList.contains("hidden")) return hide($("note-overlay"));
+    if (!$("zoom-layer").classList.contains("hidden")) return closeZoom();
+    return;
+  }
+  if (key === "n") return toggleNotebook();
+  if (key === "i") { $("inventory").classList.toggle("hidden"); return; }
+  if ($("zoom-layer").classList.contains("hidden")) {
+    if (e.key === "ArrowLeft") showWall((state.wall + 3) % 4, -1);
+    if (e.key === "ArrowRight") showWall((state.wall + 1) % 4, 1);
+  }
+});
+
+/* ───────── Zoom views ───────── */
+let currentZoom = null;
+function openZoom(id) {
+  document.querySelectorAll(".zoom-view").forEach(hide);
+  show($("zoom-layer"));
+  show($(id));
+  currentZoom = id;
+  if (!state.inspected.includes(id)) {
+    state.inspected.push(id);
+    checkLiveAchievements();
+    save();
+  }
+  Sound.click();
+}
+function closeZoom() {
+  hide($("zoom-layer"));
+  currentZoom = null;
+}
+$("zoom-back").addEventListener("click", closeZoom);
+document.querySelectorAll(".hotspot[data-zoom]").forEach((h) => {
+  h.addEventListener("click", () => openZoom(h.dataset.zoom));
+});
+
+/* ───────── Inventory ───────── */
+const ITEMS = {
+  brasskey:    { name: "Small brass key", cls: "item-brasskey" },
+  screwdriver: { name: "Screwdriver",     cls: "item-screwdriver" },
+  usb:         { name: "USB drive",       cls: "item-usb" },
+  battery:     { name: "Battery",         cls: "item-battery" },
+  sticky:      { name: "Sticky note",     cls: "item-sticky" },
+  notepage:    { name: "Notebook page",   cls: "item-note" },
+  masterkey:   { name: "Master key",      cls: "item-masterkey" },
+};
+let selectedItem = null;
+function addItem(id) {
+  if (state.inventory.includes(id)) return;
+  state.inventory.push(id);
+  renderInventory();
+  Sound.pickup();
+  toast(ITEMS[id].name + " added to inventory");
+  updateGuide();
+  save();
+}
+function removeItem(id) {
+  state.inventory = state.inventory.filter((i) => i !== id);
+  if (selectedItem === id) selectedItem = null;
+  renderInventory();
+  save();
+}
+function renderInventory() {
+  const slots = $("inv-slots");
+  slots.innerHTML = "";
+  state.inventory.forEach((id) => {
+    const slot = document.createElement("div");
+    slot.className = "inv-slot" + (selectedItem === id ? " selected" : "");
+    slot.innerHTML = `<div class="${ITEMS[id].cls}"></div><span class="inv-tooltip">${ITEMS[id].name}</span>`;
+    slot.addEventListener("click", () => onInventoryClick(id));
+    slots.appendChild(slot);
+  });
+}
+function onInventoryClick(id) {
+  if (id === "notepage") return readDoc("notepage", bookClueHTML(state.gen.bookOrder));
+  if (id === "sticky") {
+    return readDoc("sticky", `Hasty handwriting on a yellow sticky note:<br><br>
+      &ldquo;The password is the word you never said out loud.<br>
+      I hid it where you hid everything.<br><b>Behind the art.</b>&rdquo;`);
+  }
+  selectedItem = selectedItem === id ? null : id;
+  renderInventory();
+  if (selectedItem) toast("Selected: " + ITEMS[id].name + ". Click where you want to use it.");
+  Sound.click();
+}
+function useSelected(id) {
+  if (selectedItem !== id) return false;
+  selectedItem = null;
+  renderInventory();
+  return true;
+}
+
+/* ═══════════ COLLECTIBLES ═══════════ */
+// Coins carry the digits of the floorboard code, in numbered order.
+const COIN_INDEX = { coin1: 0, coin2: 1, coin3: 2, coin4: 3 };
+const ROMAN = ["I", "II", "III", "IV"];
+function collect(id, silent) {
+  if (state.collected.includes(id)) return;
+  state.collected.push(id);
+  const conf = COLLECTIBLES[id];
+  if (conf.el) hide($(conf.el));
+  if (silent) return;
+  Sound.pickup();
+  toast(`Collectible found: ${conf.name} (${state.collected.length}/8)`);
+  if (id in COIN_INDEX) {
+    const i = COIN_INDEX[id];
+    const digit = state.gen.secretCode[i];
+    readDoc("coin_" + id, `A heavy old coin. One face is stamped <b>${ROMAN[i]}</b>,
+      the other a single digit: <b>${digit}</b>.`);
+    note(`<b>Coin ${ROMAN[i]}</b> — stamped with the digit <b>${digit}</b>.`);
+  }
+  if (state.collected.length === 8) {
+    note("<b>All eight collectibles found.</b> The four coins spell a four-digit sequence — I've seen a tiny dial under the rug on the right wall…");
+    toast("All 8 collectibles found. The coins must mean something…", 4000);
+  }
+  updateCollectibleCount();
+  save();
+}
+
+// Collectible pickups
+$("col-photo2").addEventListener("click", () => {
+  collect("photo_sill");
+  readDoc("photo_sill", `A photograph of this exact room &mdash; but taken from outside the window.<br><br>
+    There is no outside. There is only fog.<br><br>
+    <i>On the back, printed small: RECONSTRUCTION 7 OF 7 — APPROVED.</i>`);
+});
+$("col-clipping").addEventListener("click", () => {
+  collect("clipping");
+  readDoc("clipping", `A newspaper clipping, carefully trimmed:<br><br>
+    &ldquo;MNEMOSYNE INSTITUTE OPENS RECALL WING &mdash; 'We rebuild the rooms
+    where lives turned,' says its director. 'The subject walks back in.
+    What they do next is up to them.'&rdquo;`);
+});
+$("col-journal").addEventListener("click", () => {
+  collect("journal");
+  readDoc("journal", `A journal page in handwriting you know too well:<br><br>
+    &ldquo;Session 6 failed. I keep flinching before the clock. The staff say most people stop at six.<br>
+    I've asked for a seventh. I've hidden four coins in the reconstruction &mdash;
+    if the version of me who wakes up there finds all of them,
+    then that version is paying attention. That version deserves the truth under the floor.&rdquo;`);
+});
+$("col-coin2").addEventListener("click", () => collect("coin2"));
+$("col-coin3").addEventListener("click", () => collect("coin3"));
+$("col-coin4").addEventListener("click", () => collect("coin4"));
+
+// Front rug hides coin I
+$("obj-rug-front").addEventListener("click", () => {
+  if (state.collected.includes("coin1")) {
+    toast("Nothing else under the rug but clean floorboards.");
+    Sound.click();
+    return;
+  }
+  collect("coin1");
+});
+
+// ECHO book hides a photograph
+$("echo-book").addEventListener("click", () => {
+  if (state.collected.includes("photo_echo")) {
+    toast("ECHO. Its pages are all blank now.");
+    Sound.page();
+    return;
+  }
+  collect("photo_echo");
+  readDoc("photo_echo", `Tucked in &ldquo;ECHO&rdquo;: a faded photograph of two people
+    on a train platform, laughing at something outside the frame.<br><br>
+    One face has been scratched out.<br>
+    You recognize the hand that did the scratching. It was yours.`);
+});
+
+// Plant pot: first click inspects, digging reveals coin II
+$("plant-pot").addEventListener("click", () => {
+  if (state.collected.includes("coin2")) {
+    toast("Just soil and roots now.");
+    Sound.click();
+    return;
+  }
+  show($("col-coin2"));
+  $("plant-caption").textContent = "You brush the soil aside. Something round and metallic glints beneath.";
+  Sound.drawer();
+});
+
+/* ═══════════ SECRET PUZZLE: floorboard ═══════════ */
+document.querySelector("#floorboard .board-lines").addEventListener("click", () => {
+  state.boardPried = true;
+  $("floorboard").classList.add("pried");
+  show($("board-dial"));
+  $("floorboard-caption").textContent =
+    "The board lifts away. Beneath: a four-digit dial, older than everything else in this room.";
+  Sound.drawer();
+  save();
+});
+document.querySelectorAll("#board-dial .keypad-grid button").forEach((b) => {
+  b.addEventListener("click", () => {
+    if (state.secretSolved || padLocked("board")) return;
+    Sound.keypad();
+    const k = b.dataset.b;
+    if (k === "C") state.boardBuf = "";
+    else if (k === "E") {
+      if (state.boardBuf === state.gen.secretCode) {
+        state.secretSolved = true;
+        Sound.safe();
+        $("board-display").textContent = "OPEN";
+        hide($("board-dial"));
+        show($("board-letter"));
+        $("floorboard-caption").textContent = "The dial clicks four times. A sealed letter rises from the cavity.";
+        save();
+        return;
+      }
+      registerWrong("board");
+      state.boardBuf = "";
+      $("board-display").textContent = "ERR";
+      setTimeout(() => { if (!state.secretSolved) $("board-display").textContent = "----"; }, 800);
+      return;
+    } else if (state.boardBuf.length < 4) state.boardBuf += k;
+    $("board-display").textContent = state.boardBuf.padEnd(4, "-");
+  });
+});
+$("board-letter").addEventListener("click", () => {
+  state.letterRead = true;
+  readDoc("letter", `A consent form, signed in your handwriting:<br><br>
+    <b>MNEMOSYNE INSTITUTE — VOLUNTARY RECALL, SESSION 7 OF 7</b><br><br>
+    &ldquo;Subject requests full reconstruction of the apartment as it stood
+    the night of the departure. Subject understands that nothing in the room
+    can be changed &mdash; only faced.<br><br>
+    Reason given, in the subject's own words:
+    <i>I wanted one final chance.</i>&rdquo;<br><br>
+    You signed this. You chose to wake up here.`);
+  note("<b>The consent form</b> — Session 7 of 7. I signed it. I chose this room.");
+  memory("No one locked you in. You asked for the door to be locked.");
+  save();
+});
+
+/* ═══════════ CORE PUZZLES ═══════════
+   Each step has a reveal function usable both by
+   its click handler and by save-restore.        */
+
+/* ── 1. Package: intro card ── */
+function revealPackage() {
+  $("package-box").classList.add("opened");
+  show($("package-card"));
+  if (!state.collected.includes("journal")) show($("col-journal"));
+  $("package-caption").textContent = "A single card rests inside. Something else is tucked beneath it.";
+}
+$("package-box").addEventListener("click", (e) => {
+  if (e.target.closest("#col-journal")) return;
+  if (!state.packageOpened) {
+    state.packageOpened = true;
+    revealPackage();
+    Sound.drawer();
+    if (!state.docsRead.includes("card")) {
+      readDoc("card", `The card inside the package:<br><br>
+        &ldquo;Everything in this room, you put here. Everything you need, you already know.<br><br>
+        Start with the story that doesn't belong. You shelved it yourself, once.&rdquo;`);
+    }
+    note("<b>The package</b> — “Start with the story that doesn't belong. You shelved it yourself, once.”");
+    memory("Someone used to tease you about that shelf. About the one book you never read.");
+    updateProgress();
+  } else if (!state.docsRead.includes("card")) {
+    readDoc("card", `&ldquo;Everything in this room, you put here. Everything you need, you already know.<br><br>
+      Start with the story that doesn't belong. You shelved it yourself, once.&rdquo;`);
+  }
+});
+$("desk-package").addEventListener("click", (e) => { e.stopPropagation(); openZoom("zoom-package"); });
+$("desk-laptop-link").addEventListener("click", (e) => { e.stopPropagation(); openZoom("zoom-laptop"); });
+
+/* ── 2. Loose book: the order note ── */
+function revealNoteFound() {
+  const book = $("loose-book");
+  book.classList.add("read");
+  book.removeAttribute("title");
+  $("shelf-caption").textContent = "The colored books on the top shelf look like they want an order.";
+}
+$("loose-book").addEventListener("click", () => {
+  if (!state.noteFound) {
+    state.noteFound = true;
+    revealNoteFound();
+    addItem("notepage");
+    readDoc("notepage", `A torn notebook page slips out of &ldquo;NOTES&rdquo;:<br><br>` + bookClueHTML(state.gen.bookOrder));
+    note(`<b>Book order</b> — ` + state.gen.bookOrder.map((k) => COLOR_WORD[k]).join(" &rarr; "));
+    updateProgress();
+  } else {
+    readDoc("notepage", bookClueHTML(state.gen.bookOrder));
+  }
+});
+
+/* ── 3. Bookshelf order ── */
+function revealBooksArranged(withKey) {
+  document.querySelectorAll("#puzzle-books .big-book").forEach((x) => x.classList.add("pressed"));
+  if (withKey) show($("shelf-key"));
+  $("shelf-caption").textContent = "A click behind the shelf — a small brass key drops onto the lower shelf.";
+}
+document.querySelectorAll("#puzzle-books .big-book").forEach((b) => {
+  b.addEventListener("click", () => {
+    if (state.booksArranged) return;
+    if (!state.noteFound) {
+      toast("These books feel loose, but you don't know the right order yet.");
+      Sound.click();
+      return;
+    }
+    Sound.tick();
+    b.classList.add("pressed");
+    state.bookSeq.push(b.dataset.color);
+    for (let i = 0; i < state.bookSeq.length; i++) {
+      if (state.bookSeq[i] !== state.gen.bookOrder[i]) {
+        registerWrong(null);
+        toast("The books settle back. That order felt wrong.");
+        state.bookSeq = [];
+        setTimeout(() => document.querySelectorAll("#puzzle-books .big-book")
+          .forEach((x) => x.classList.remove("pressed")), 400);
+        return;
+      }
+    }
+    if (state.bookSeq.length === 4) {
+      state.booksArranged = true;
+      Sound.unlock();
+      revealBooksArranged(true);
+      note("<b>Bookshelf solved</b> — a small brass key was hidden behind the books.");
+      memory("Four birthdays in a row, the same wrapping paper. The fourth book still smells new.");
+      updateProgress();
+    }
+  });
+});
+$("shelf-key").addEventListener("click", () => { hide($("shelf-key")); addItem("brasskey"); });
+
+/* ── 4. Desk drawer ── */
+function revealDrawerOpen() {
+  const drawer = $("desk-drawer");
+  drawer.classList.add("open");
+  drawer.removeAttribute("title");
+  show(drawer.querySelector(".zv-drawer-contents"));
+  if (state.usbInserted || state.inventory.includes("usb")) hide($("drawer-usb"));
+  if (state.inventory.includes("sticky")) hide($("drawer-sticky"));
+  $("desk-caption").textContent = "The drawer slides open. A USB drive and a sticky note sit inside.";
+}
+$("desk-drawer").addEventListener("click", () => {
+  if (state.drawerUnlocked) return;
+  if (useSelected("brasskey")) {
+    state.drawerUnlocked = true;
+    removeItem("brasskey");
+    revealDrawerOpen();
+    Sound.drawer();
+    note("<b>Desk drawer opened</b> — it held a USB drive and a sticky note.");
+    memory("You kept this drawer locked for years. Not to protect what was inside. To avoid it.");
+    updateProgress();
+  } else {
+    Sound.error();
+    toast("Locked. The keyhole is small — brass, by the look of it.");
+  }
+});
+$("drawer-usb").addEventListener("click", (e) => { e.stopPropagation(); hide(e.target); addItem("usb"); });
+$("drawer-sticky").addEventListener("click", (e) => {
+  e.stopPropagation(); hide(e.target); addItem("sticky");
+  note("<b>Sticky note</b> — “The word you never said out loud. Behind the art.”");
+});
+
+/* ── 5. Painting → password ── */
+function revealPaintingMoved() {
+  $("painting-swing").classList.add("swung");
+  $("painting-secret").textContent = state.gen.password;
+  show($("painting-secret"));
+  if (!state.collected.includes("coin3")) show($("col-coin3"));
+  $("painting-caption").innerHTML =
+    `Painted on the wall behind the frame, in careful brushwork: <b>${state.gen.password}</b>. ` +
+    `The word you never said out loud.` +
+    (state.collected.includes("coin3") ? "" : " Something small rests on the frame's ledge.");
+}
+$("painting-swing").addEventListener("click", () => {
+  const p = $("painting-swing");
+  if (!p.classList.contains("swung")) {
+    Sound.drawer();
+    if (!state.paintingMoved) {
+      state.paintingMoved = true;
+      revealPaintingMoved();
+      note(`<b>Password found</b> — behind the painting: <b>${state.gen.password}</b>.`);
+      memory("She painted this the last winter. You stopped asking what it meant. She stopped telling you.");
+      updateProgress();
+    } else {
+      revealPaintingMoved();
+    }
+  } else {
+    p.classList.remove("swung");
+  }
+});
+
+/* ── 6–7. Laptop ── */
+function refreshLaptop() {
+  hide($("laptop-msg")); hide($("laptop-login")); hide($("laptop-files"));
+  if (state.laptopUnlocked) {
+    $("laptop-combo").textContent = "SAFE: " + fmtCode(state.gen.safeCode);
+    show($("laptop-files"));
+    $("laptop-caption").textContent = "The safe combination glows on screen: " + fmtCode(state.gen.safeCode, " ") + ".";
+  } else if (state.usbInserted) {
+    $("usb-port").classList.add("filled");
+    show($("laptop-login"));
+    $("laptop-caption").textContent = "The drive boots — but it wants a password.";
+  } else {
+    show($("laptop-msg"));
+    $("laptop-caption").textContent = "The laptop is on, but has nothing to boot from.";
+  }
+}
+$("usb-port").addEventListener("click", () => {
+  if (state.usbInserted) return;
+  if (useSelected("usb")) {
+    state.usbInserted = true;
+    removeItem("usb");
+    Sound.unlock();
+    refreshLaptop();
+    note("<b>USB inserted</b> — the laptop boots to a password prompt.");
+    updateProgress();
+    setTimeout(() => $("pw-input").focus(), 300);
+  } else {
+    Sound.error();
+    toast("An empty USB port. You'd need a drive to boot from.");
+  }
+});
+$("laptop-screen").addEventListener("click", () => {
+  if (!state.usbInserted) toast("A blinking message: NO BOOT DEVICE FOUND. There's a USB port on the side.");
+});
+function tryPassword() {
+  if (padLocked("laptop")) return;
+  const val = $("pw-input").value.trim().toUpperCase();
+  if (val === state.gen.password) {
+    state.laptopUnlocked = true;
+    Sound.unlock();
+    refreshLaptop();
+    note(`<b>Safe combination</b> — the laptop file says: <b>${fmtCode(state.gen.safeCode, " ")}</b>.`);
+    updateProgress();
+  } else {
+    registerWrong("laptop");
+    show($("pw-error"));
+    setTimeout(() => hide($("pw-error")), 1200);
+  }
+}
+$("pw-submit").addEventListener("click", tryPassword);
+$("pw-input").addEventListener("keydown", (e) => { if (e.key === "Enter") tryPassword(); });
+$("laptop-draft").addEventListener("click", () => {
+  const first = !state.docsRead.includes("email");
+  readDoc("email", `<b>draft_unsent.txt</b> — never sent:<br><br>
+    &ldquo;I know it's late. I know the train leaves tonight.<br>
+    If I'm not on the platform, it isn't because I didn't&mdash;&rdquo;<br><br>
+    <i>The draft ends mid-sentence. It was never finished, never sent.</i>`);
+  if (first) note("<b>The unsent draft</b> — “the train leaves tonight.” It ends mid-sentence.");
+});
+
+/* ── 8. Safe ── */
+function revealSafeOpen() {
+  $("safe-display").textContent = "OPEN";
+  $("safe-door").classList.add("open");
+  show($("safe-inside"));
+  if (state.batteryInserted || state.inventory.includes("battery")) hide($("safe-battery"));
+  if (state.collected.includes("coin4")) hide($("col-coin4"));
+  $("safe-caption").textContent = "The door swings wide. A battery — and an old coin — sit inside.";
+}
+document.querySelectorAll(".safe-keys button").forEach((b) => {
+  b.addEventListener("click", () => {
+    if (state.safeOpened || padLocked("safe")) return;
+    Sound.keypad();
+    const k = b.dataset.s;
+    if (k === "C") state.safeBuf = "";
+    else if (k === "E") {
+      if (state.safeBuf === state.gen.safeCode) {
+        state.safeOpened = true;
+        Sound.safe();
+        revealSafeOpen();
+        note("<b>Safe opened</b> — inside: a battery and an old coin.");
+        memory("You didn't lock things away to keep them safe. You locked them away to stop looking at them.");
+        updateProgress();
+        return;
+      }
+      registerWrong("safe");
+      state.safeBuf = "";
+      $("safe-display").textContent = "ERR";
+      setTimeout(() => { if (!state.safeOpened) $("safe-display").textContent = "- - - -"; }, 800);
+      return;
+    } else if (state.safeBuf.length < 4) state.safeBuf += k;
+    $("safe-display").textContent = state.safeBuf.padEnd(4, "-").split("").join(" ");
+  });
+});
+$("safe-battery").addEventListener("click", () => { hide($("safe-battery")); addItem("battery"); });
+
+/* ── Sofa cushions: screwdriver + clipping ── */
+document.querySelectorAll(".zv-cushion").forEach((c, i) => {
+  c.addEventListener("click", () => {
+    c.classList.toggle("lifted");
+    Sound.drawer();
+    if (i === 1 && !state.screwdriverFound) {
+      state.screwdriverFound = true;
+      show($("sofa-screwdriver"));
+      $("sofa-caption").textContent = "Something was wedged under the middle cushion — a screwdriver.";
+      save();
+    }
+    if (i === 2 && !state.collected.includes("clipping")) show($("col-clipping"));
+  });
+});
+$("sofa-screwdriver").addEventListener("click", () => { hide($("sofa-screwdriver")); addItem("screwdriver"); });
+
+/* ── 9–10. Clock ── */
+function revealPanelOpen() {
+  const panel = $("clock-panel");
+  panel.classList.add("open");
+  panel.title = "Battery slot";
+  show($("battery-slot"));
+  $("clock-caption").textContent = "The panel comes off. Inside: an empty battery slot.";
+}
+function clockAngles() {
+  const g = state.gen;
+  return {
+    hour: (g.clockHour % 12) * 30 + g.clockMinute * 0.5,
+    minute: g.clockMinute * 6,
+  };
+}
+function revealClockPowered(animate) {
+  const panel = $("clock-panel");
+  panel.classList.add("open");
+  panel.removeAttribute("title");
+  show($("battery-slot"));
+  $("battery-slot").innerHTML = '<div class="item-battery"></div>';
+  $("zv-clock-face").classList.add("powered");
+  const a = clockAngles();
+  const setHands = () => {
+    $("clock-hour").style.transform = `rotate(${a.hour}deg)`;
+    $("clock-minute").style.transform = `rotate(${a.minute}deg)`;
+    document.querySelector("#wall-back .clock-hand.hour").style.transform = `rotate(${a.hour}deg)`;
+    document.querySelector("#wall-back .clock-hand.minute").style.transform = `rotate(${a.minute}deg)`;
+  };
+  if (animate) requestAnimationFrame(setHands); else setHands();
+  $("clock-caption").innerHTML =
+    `The clock whirs to life… and stops dead at <b>${fmtClock(state.gen)}</b>. It isn't telling the time. It's telling you a number.`;
+}
+$("clock-panel").addEventListener("click", () => {
+  if (!state.panelOpened) {
+    if (useSelected("screwdriver")) {
+      state.panelOpened = true;
+      revealPanelOpen();
+      Sound.drawer();
+      note("<b>Clock panel opened</b> — an empty battery slot inside.");
+      updateProgress();
+    } else {
+      Sound.error();
+      toast("The panel is screwed shut. You'd need a screwdriver.");
+    }
+    return;
+  }
+  if (!state.batteryInserted) {
+    if (useSelected("battery")) {
+      state.batteryInserted = true;
+      removeItem("battery");
+      Sound.unlock();
+      revealClockPowered(true);
+      setTimeout(() => Sound.tick(), 1700);
+      note(`<b>The clock stopped at ${fmtClock(state.gen)}</b> — four digits: <b>${state.gen.tableCode}</b>?`);
+      memory(`${fmtClock(state.gen)}. The train left the platform at ${fmtClock(state.gen)}. You were here, watching this clock.`);
+      updateProgress();
+    } else {
+      Sound.error();
+      toast("An empty battery slot. It takes one large cell.");
+    }
+  }
+});
+
+/* ── 11. Coffee-table keypad ── */
+function revealTableOpen() {
+  $("keypad-display").textContent = "OPEN";
+  hide($("keypad"));
+  show($("table-drawer-contents"));
+  if (state.escaped || state.inventory.includes("masterkey")) hide($("table-masterkey"));
+  $("table-caption").textContent = "The drawer releases with a soft click. Inside lies an ornate key.";
+}
+document.querySelectorAll("#keypad .keypad-grid button").forEach((b) => {
+  b.addEventListener("click", () => {
+    if (state.tableUnlocked || padLocked("table")) return;
+    Sound.keypad();
+    const k = b.dataset.k;
+    if (k === "C") state.keypadBuf = "";
+    else if (k === "E") {
+      if (state.keypadBuf === state.gen.tableCode) {
+        state.tableUnlocked = true;
+        Sound.safe();
+        revealTableOpen();
+        note("<b>Coffee-table drawer opened</b> — the master key is yours.");
+        memory("The minute the train left became a combination. You made it one. So you would have to type it, once, deliberately.");
+        updateProgress();
+        return;
+      }
+      registerWrong("table");
+      state.keypadBuf = "";
+      $("keypad-display").textContent = "ERR";
+      setTimeout(() => { if (!state.tableUnlocked) $("keypad-display").textContent = "----"; }, 800);
+      return;
+    } else if (state.keypadBuf.length < 4) state.keypadBuf += k;
+    $("keypad-display").textContent = state.keypadBuf.padEnd(4, "-");
+  });
+});
+$("table-masterkey").addEventListener("click", () => { hide($("table-masterkey")); addItem("masterkey"); });
+
+/* ── The envelope: where the story begins ── */
+$("envelope").addEventListener("click", () => {
+  const first = !state.docsRead.includes("envelope");
+  $("envelope").classList.add("read");
+  readDoc("envelope", `A single line, in handwriting that looks uncomfortably like yours:<br><br>
+    <b>&ldquo;You wanted one final chance.&rdquo;</b>`);
+  if (first) {
+    note("<b>The envelope</b> — “You wanted one final chance.” Wanted? Past tense. My handwriting.");
+    memory("You have stood in this apartment before. You are almost sure of it.");
+  }
+});
+
+/* ── 12. Door → escape ── */
+$("door-lock").addEventListener("click", () => {
+  if (state.escaped) return;
+  if (useSelected("masterkey")) {
+    state.escaped = true;
+    removeItem("masterkey");
+    Sound.door();
+    $("door-caption").textContent = "The deadbolt turns. The door drifts open onto pure white light.";
+    document.querySelector(".zv-door-panel").classList.add("opening");
+    updateProgress();
+    finalMs = elapsedNow();
+    clearInterval(timerId);
+    setTimeout(() => {
+      hide($("game"));
+      show($("white-room"));
+      // the voice: two soft, clinical tones
+      Sound.tone(520, 520, 0.5, "sine", 0.08, 2.2);
+      Sound.tone(392, 392, 0.9, "sine", 0.08, 2.8);
+    }, 2200);
+  } else {
+    Sound.error();
+    toast("The deadbolt doesn't budge. It needs an ornate master key.");
+  }
+});
+
+/* ═══════════ HINTS ═══════════ */
+const HINT_STAGES = [
+  { flag: "packageOpened", hints: [
+    "That package on the desk didn't leave itself there.",
+    "Go to the left wall, zoom into the desk, and open the black box.",
+    "Click the desk → click the black package → click it to open it and read the card."] },
+  { flag: "noteFound", hints: [
+    "The card said to start with a story that doesn't belong.",
+    "One book on the shelf sticks out from the others.",
+    "On the bookshelf's lower row, click the tilted grey book called NOTES."] },
+  { flag: "booksArranged", hints: [
+    "The notebook page describes an order for the colored books.",
+    "First, second, third, last — the page names each position.",
+    () => "Click the top-shelf books in this order: " +
+      state.gen.bookOrder.map((k) => COLOR_WORD[k].toUpperCase()).join(", ") + "."] },
+  { flag: "drawerUnlocked", hints: [
+    "That little brass key must fit a little brass lock.",
+    "The desk has a locked drawer.",
+    "Select the brass key in your inventory, then click the desk drawer."] },
+  { flag: "usbInserted", hints: [
+    "The drawer gave you something a computer might want.",
+    "The laptop has no boot device… and a port on its side.",
+    "Select the USB drive, then click the port on the laptop's base."] },
+  { flag: "paintingMoved", hints: [
+    "The sticky note mentions a hiding place.",
+    "\"Behind the art\" — what art is in this room?",
+    "Zoom into the painting on the front wall and click it to swing it aside."] },
+  { flag: "laptopUnlocked", hints: [
+    "The laptop wants a password someone wrote down.",
+    "Check what was hidden behind the painting.",
+    () => `Type ${state.gen.password} into the laptop and press Enter.`] },
+  { flag: "safeOpened", hints: [
+    "The laptop's file names a combination.",
+    "The safe is on the back wall.",
+    () => `Enter ${fmtCode(state.gen.safeCode, " ")} on the safe keypad and press ✓.`] },
+  { flag: "panelOpened", hints: [
+    "The safe held a battery. Something in this room is dead.",
+    "The wall clock has a side panel — but it's screwed shut. Check under the sofa cushions for a tool.",
+    "Lift the sofa's middle cushion for a screwdriver, select it, then click the clock's side panel."] },
+  { flag: "batteryInserted", hints: [
+    "The panel is open. The slot is empty.",
+    "You're carrying exactly what fits in there.",
+    "Select the battery, then click the clock's open panel."] },
+  { flag: "tableUnlocked", hints: [
+    "The clock stopped at a very deliberate time.",
+    () => `${fmtClock(state.gen)} isn't a time. It's four digits.`,
+    () => `Enter ${fmtCode(state.gen.tableCode, " ")} on the coffee-table keypad and press ✓.`] },
+  { flag: "escaped", hints: [
+    "You hold an ornate key. There's only one lock left.",
+    "The front door's deadbolt is waiting.",
+    "Select the master key, then click the lock plate on the door (zoom into the door first)."] },
+];
+const HINT_LIMIT = { easy: Infinity, normal: 3, expert: 0 };
+
+$("btn-hint").addEventListener("click", () => {
+  if (isExpert()) return;
+  if (state.hintsUsed >= HINT_LIMIT[state.difficulty]) {
+    toast("No hints remaining. You're on your own now.");
+    Sound.error();
+    return;
+  }
+  const stageIdx = HINT_STAGES.findIndex((s) => !state[s.flag]);
+  if (stageIdx === -1) return;
+  if (stageIdx !== state.hintStage) { state.hintStage = stageIdx; state.hintLevel = 0; }
+  const stage = HINT_STAGES[stageIdx];
+  const level = Math.min(state.hintLevel, 2);
+  let text = stage.hints[level];
+  if (typeof text === "function") text = text();
+  state.hintsUsed++;
+  state.hintLevel = Math.min(state.hintLevel + 1, 3);
+  const remaining = HINT_LIMIT[state.difficulty] - state.hintsUsed;
+  $("hint-text").innerHTML =
+    `<span class="hint-level">HINT ${level + 1} OF 3` +
+    (isFinite(remaining) ? ` &middot; ${remaining} LEFT` : "") + `</span>` + text;
+  show($("hint-panel"));
+  Sound.page();
+  save();
+});
+$("hint-close").addEventListener("click", () => hide($("hint-panel")));
+
+/* ═══════════ ENDINGS & STATS ═══════════ */
+function determineEnding(ms) {
+  if (state.letterRead) {
+    return { id: "secret", title: "SESSION 7 OF 7 — TERMINATED BY SUBJECT",
+      extra: "You walked in knowing. You signed the form, chose the room, hid the coins for yourself. " +
+        "The voice says “Session Complete,” but you correct it quietly: not complete. Chosen. " +
+        "Whatever the departure cost you, you finally stood in the minute it happened — on purpose." };
+  }
+  if (state.hintsUsed === 0 && state.wrongAttempts === 0 && ms < 10 * 60000) {
+    return { id: "perfect", title: "SESSION COMPLETE — NO DEVIATIONS",
+      extra: "You moved through the memory without hesitating once. The technicians will call it a perfect recall. You're not sure that's a compliment." };
+  }
+  const allDocs = DOC_IDS.every((d) => state.docsRead.includes(d));
+  if (allDocs && state.collected.length === 8) {
+    return { id: "curious", title: "SESSION COMPLETE — FULL RECALL",
+      extra: "You read every page, turned over every cushion, faced every photograph. Whoever built this room hid nothing from you that you didn't find." };
+  }
+  return { id: "standard", title: "SESSION COMPLETE", extra: null };
+}
+function expertRank(ms) {
+  if (state.wrongAttempts === 0 && ms < 8 * 60000) return "S";
+  if (ms < 12 * 60000 && state.wrongAttempts <= 3) return "A";
+  if (ms < 20 * 60000) return "B";
+  return "C";
+}
+function completionPct() {
+  const total = PROGRESS_FLAGS.length + 8 + DOC_IDS.length + 1; // steps + collectibles + docs + secret
+  const done = PROGRESS_FLAGS.filter((f) => state[f]).length +
+    state.collected.length +
+    DOC_IDS.filter((d) => state.docsRead.includes(d)).length +
+    (state.letterRead ? 1 : 0);
+  return Math.round((done / total) * 100);
+}
+
+let finalMs = 0;
+$("btn-white-continue").addEventListener("click", () => {
+  hide($("white-room"));
+  endGame();
+});
+function endGame() {
+  const ms = finalMs;
+  clearSave();
+
+  // achievements settled at the end
+  if (ms < 8 * 60000) award("escape_artist");
+  if (state.hintsUsed === 0) award("master_solver");
+  if (state.wrongAttempts === 0) award("perfectionist");
+  checkLiveAchievements();
+
+  // best time per difficulty
+  const best = loadJSON(BEST_KEY, {});
+  const prev = best[state.difficulty];
+  const isRecord = !prev || ms < prev;
+  if (isRecord) { best[state.difficulty] = ms; localStorage.setItem(BEST_KEY, JSON.stringify(best)); }
+
+  const ending = determineEnding(ms);
+  $("end-ending-title").textContent = ending.title;
+  if (ending.extra) {
+    $("end-secret-text").textContent = ending.extra;
+    show($("end-secret-text"));
+  }
+
+  // stats dashboard
+  const cells = [
+    ["Time", formatTime(ms) + (isRecord ? " ★" : "")],
+    ["Best (" + state.difficulty + ")", formatTime(best[state.difficulty])],
+    ["Difficulty", state.difficulty.toUpperCase()],
+    ["Completion", completionPct() + "%"],
+    ["Objects inspected", state.inspected.length + " / " + ZOOM_IDS.length],
+    ["Documents read", DOC_IDS.filter((d) => state.docsRead.includes(d)).length + " / " + DOC_IDS.length],
+    ["Collectibles", state.collected.length + " / 8"],
+    ["Hints used", state.hintsUsed],
+    ["Wrong attempts", state.wrongAttempts],
+  ];
+  if (isExpert()) cells.push(["Rank", expertRank(ms)]);
+  $("end-stats").innerHTML = cells.map(([k, v]) =>
+    `<div class="stat-cell"><span class="stat-val${/★|S$|100%/.test(String(v)) ? " gold" : ""}">${v}</span><span class="stat-key">${k}</span></div>`
+  ).join("");
+
+  // achievements: session-earned lit, rest dimmed
+  const unlockedEver = loadJSON(ACH_KEY, []);
+  $("end-achievements").innerHTML = Object.entries(ACHIEVEMENTS).map(([id, a]) => {
+    const got = state.sessionAch.includes(id) || unlockedEver.includes(id);
+    return `<span class="ach-chip${got ? "" : " locked"}" title="${a.desc}">${a.name}</span>`;
+  }).join("");
+
+  hide($("game"));
+  show($("ending"));
+}
+
+/* ═══════════ RESTORE (save → DOM) ═══════════ */
+function applyStateToDOM() {
+  // generated text targets
+  $("painting-secret").textContent = state.gen.password;
+  // core reveals
+  if (state.packageOpened) revealPackage();
+  if (state.noteFound) revealNoteFound();
+  if (state.booksArranged) {
+    const keyOnShelf = !state.inventory.includes("brasskey") && !state.drawerUnlocked;
+    revealBooksArranged(keyOnShelf);
+    if (!keyOnShelf) $("shelf-caption").textContent = "The colored books rest in their proper order.";
+  }
+  if (state.drawerUnlocked) revealDrawerOpen();
+  if (state.paintingMoved) revealPaintingMoved();
+  refreshLaptop();
+  if (state.safeOpened) revealSafeOpen();
+  if (state.screwdriverFound && !state.inventory.includes("screwdriver") && !state.panelOpened) {
+    document.querySelector('.zv-cushion[data-c="1"]').classList.add("lifted");
+    show($("sofa-screwdriver"));
+  }
+  if (state.batteryInserted) revealClockPowered(false);
+  else if (state.panelOpened) revealPanelOpen();
+  if (state.tableUnlocked) revealTableOpen();
+  // secret puzzle
+  if (state.boardPried) {
+    $("floorboard").classList.add("pried");
+    if (state.secretSolved) { show($("board-letter")); $("board-display").textContent = "OPEN"; }
+    else show($("board-dial"));
+  }
+  if (state.docsRead.includes("envelope")) $("envelope").classList.add("read");
+  // collectibles already taken: hide their world elements
+  state.collected.forEach((id) => { const el = COLLECTIBLES[id].el; if (el) hide($(el)); });
+  renderInventory();
+  renderNotebook();
+  updateProgress();
+  showWall(state.wall, 1);
+}
+
+/* ═══════════ TITLE FLOW ═══════════ */
+function applyDifficultyChrome() {
+  document.body.classList.remove("diff-easy", "diff-normal", "diff-expert");
+  document.body.classList.add("diff-" + state.difficulty);
+  $("diff-badge").textContent = state.difficulty;
+  if (isExpert()) hide($("btn-hint")); else show($("btn-hint"));
+}
+function beginGame() {
+  applyDifficultyChrome();
+  $("title-screen").classList.add("fading");
+  setTimeout(() => hide($("title-screen")), 1200);
+  show($("game"));
+  startTimer();
+  Sound.unlock();
+}
+
+$("btn-start").addEventListener("click", () => {
+  Sound.ensure();
+  Sound.click();
+  hide($("title-main"));
+  show($("title-difficulty"));
+});
+document.querySelectorAll(".diff-card").forEach((card) => {
+  card.addEventListener("click", () => {
+    state = freshState(card.dataset.diff);
+    save();
+    applyStateToDOM();
+    beginGame();
+  });
+});
+$("btn-continue").addEventListener("click", () => {
+  Sound.ensure();
+  applyStateToDOM();
+  beginGame();
+});
+$("btn-newgame").addEventListener("click", () => {
+  Sound.ensure();
+  Sound.click();
+  clearSave();
+  hide($("title-continue"));
+  show($("title-difficulty"));
+});
+
+$("btn-mute").addEventListener("click", () => {
+  Sound.muted = !Sound.muted;
+  $("btn-mute").textContent = Sound.muted ? "Muted" : "Sound";
+  if (!Sound.muted) Sound.click();
+});
+$("btn-restart").addEventListener("click", () => {
+  if (confirm("Restart the escape room from the beginning?")) {
+    clearSave();
+    location.reload();
+  }
+});
+$("btn-replay").addEventListener("click", () => location.reload());
+
+/* ───────── Boot ───────── */
+(function boot() {
+  const saved = loadSave();
+  if (saved) {
+    state = saved;
+    $("continue-sub").innerHTML =
+      `An unfinished escape was found — <b>${state.difficulty.toUpperCase()}</b>, ` +
+      `${PROGRESS_FLAGS.filter((f) => state[f]).length}/12 solved, ${formatTime(state.elapsed)} on the clock.`;
+    hide($("title-main"));
+    show($("title-continue"));
+  }
+})();
