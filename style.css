@@ -586,7 +586,9 @@ button { font-family: inherit; cursor: pointer; }
 .zv-cushions {
   position: absolute; top: 42%; left: 0; right: 0; height: 40%;
   display: flex; gap: 10px; padding: 0 3%;
+  pointer-events: none;
 }
+.zv-cushion { pointer-events: auto; }
 .zv-cushion {
   flex: 1; background: linear-gradient(#7d7568, #6a6255); border-radius: 12px;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
@@ -595,7 +597,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .zv-cushion:hover { filter: brightness(1.1); }
 .zv-cushion.lifted { transform: translateY(-56px) rotate(-5deg); }
-.zv-sofa .item-screwdriver { left: 40%; bottom: 34px; z-index: -1; }
+.zv-sofa .item-screwdriver { left: 40%; bottom: 34px; z-index: 2; }
 
 /* ── Coffee table zoom ── */
 .zv-table { display: inline-block; width: 380px; max-width: 88vw; }
@@ -985,14 +987,14 @@ body.diff-expert .inv-slot:hover .inv-tooltip { opacity: 0; }
 }
 .collectible.photo:hover { transform: rotate(-3deg) scale(1.12); }
 .collectible.clipping {
-  position: absolute; left: 12%; bottom: 26px; z-index: -1;
+  position: absolute; left: 12%; bottom: 26px; z-index: 2;
   width: 66px; height: 48px;
   background: repeating-linear-gradient(#e6e0d2 0 5px, #cfc8b8 5px 7px);
   transform: rotate(5deg);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
 }
 .collectible.journal {
-  position: absolute; left: 14%; bottom: 8px;
+  position: absolute; left: 14%; bottom: 8px; z-index: 2;
   width: 60px; height: 44px; background: #e8dfc9;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
   transform: rotate(-6deg);
