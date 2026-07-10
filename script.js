@@ -1244,12 +1244,6 @@ function beginGame() {
   Atmosphere.begin();
 }
 
-$("btn-start").addEventListener("click", () => {
-  Sound.ensure();
-  Sound.click();
-  hide($("title-main"));
-  show($("title-difficulty"));
-});
 document.querySelectorAll(".diff-card").forEach((card) => {
   card.addEventListener("click", () => {
     state = freshState(card.dataset.diff);
@@ -1259,6 +1253,9 @@ document.querySelectorAll(".diff-card").forEach((card) => {
   });
 });
 $("btn-continue").addEventListener("click", () => {
+  const saved = loadSave();
+  if (!saved) return;
+  state = saved;
   Sound.ensure();
   applyStateToDOM();
   beginGame();
@@ -1283,18 +1280,8 @@ $("btn-restart").addEventListener("click", () => {
 });
 $("btn-replay").addEventListener("click", () => location.reload());
 
-/* ───────── Boot ───────── */
-(function boot() {
-  const saved = loadSave();
-  if (saved) {
-    state = saved;
-    $("continue-sub").innerHTML =
-      `An unfinished escape was found — <b>${state.difficulty.toUpperCase()}</b>, ` +
-      `${PROGRESS_FLAGS.filter((f) => state[f]).length}/12 solved, ${formatTime(state.elapsed)} on the clock.`;
-    hide($("title-main"));
-    show($("title-continue"));
-  }
-})();
+/* ───────── Boot ─────────
+   Menu flow is owned by the Fragments platform module (end of file). */
 
 /* ═══════════════════════════════════════════════
    V4 — ATMOSPHERE & LIVING APARTMENT
@@ -2098,7 +2085,10 @@ const TIMELINE = [
   ["Session 7", "This one. Four coins hidden by the subject, for the subject.", "letter"],
   ["After", "A white room. A chair. A voice.", null],
 ];
-function renderArchive() {
+function renderArchive(mode = "all") {
+  // mode: "all" | "ach" (achievements only) | "mem" (story material only)
+  const wantAch = mode === "all" || mode === "ach";
+  const wantMem = mode === "all" || mode === "mem";
   const ach = loadJSON(ACH_KEY, []);
   const docNames = {
     envelope: "The envelope", card: "The package card", notepage: "The notebook page",
@@ -2111,40 +2101,47 @@ function renderArchive() {
   html += `<div class="arc-section"><h4>Visits</h4>
     <p>${History.plays} completed session${History.plays === 1 ? "" : "s"}.
     ${History.lastProfile ? `Last time, the room knew you as <b>${History.lastProfile}</b>.` : ""}</p></div>`;
-  html += `<div class="arc-section"><h4>Story timeline</h4><ul class="arc-timeline">` +
-    TIMELINE.map(([when, what, doc]) => {
-      const known = !doc || History.docs.includes(doc);
-      return `<li class="${known ? "known" : ""}">${known ? `<b>${when}</b> — ${what}` : `<span class="arc-locked">${when} — undiscovered</span>`}</li>`;
-    }).join("") + `</ul></div>`;
-  html += `<div class="arc-section"><h4>Collected memories</h4>` +
-    (collected.length
-      ? `<p>${collected.map((d) => docNames[d]).join(" &middot; ")}</p>`
-      : `<p class="arc-locked">No documents recovered yet.</p>`) + `</div>`;
-  html += `<div class="arc-section"><h4>Achievements</h4><div class="arc-chips">` +
-    Object.entries(ACHIEVEMENTS).map(([id, a]) =>
-      `<span class="ach-chip${ach.includes(id) ? "" : " locked"}" title="${a.desc}">${a.name}</span>`).join("") + `</div></div>`;
-  html += `<div class="arc-section"><h4>Concept sketches</h4><div class="arc-sketches">
-      <div class="arc-sketch"><div class="sk-clock"></div><span>THE CLOCK</span></div>
-      <div class="arc-sketch"><div class="sk-door"></div><span>THE DOOR</span></div>
-      <div class="arc-sketch"><div class="sk-env"></div><span>THE ENVELOPE</span></div>
-      <div class="arc-sketch"><div class="sk-chair"></div><span>THE CHAIR</span></div>
-    </div></div>`;
-  html += `<div class="arc-section"><h4>Hidden documents</h4>` +
-    (History.secretSeen
-      ? `<p class="arc-dim">Consent form, Session 7 of 7 — &ldquo;Subject understands that nothing in the room can be changed — only faced.&rdquo;</p>`
-      : `<p class="arc-locked">Something waits beneath the floor. Find all eight.</p>`) +
-    (History.loopFound
-      ? `<p class="arc-dim">The loop — &ldquo;You entered a time from a night that is no longer rebuilt here. The room is remembering you.&rdquo;</p>`
-      : History.plays > 0
-        ? `<p class="arc-locked">A second document exists. The old codes still mean something.</p>` : "") + `</div>`;
-  html += `<div class="arc-section"><h4>Developer commentary</h4>
-    <p class="arc-dim">The apartment was built four walls at a time, in CSS gradients and shadows — no images, no engine.
-    Every code you typed was generated the moment you chose a difficulty, and every clue was written to agree with it.
-    The rain is white noise through a bandpass filter; the thunder is the same noise, slower and lower.
-    The white chair was drawn last. It was always going to be a chair.</p></div>`;
+  html += `<p class="arc-memory-head">MEMORY 01 — THE APARTMENT</p>`;
+  if (wantMem) {
+    html += `<div class="arc-section"><h4>Story timeline</h4><ul class="arc-timeline">` +
+      TIMELINE.map(([when, what, doc]) => {
+        const known = !doc || History.docs.includes(doc);
+        return `<li class="${known ? "known" : ""}">${known ? `<b>${when}</b> — ${what}` : `<span class="arc-locked">${when} — undiscovered</span>`}</li>`;
+      }).join("") + `</ul></div>`;
+    html += `<div class="arc-section"><h4>Collected memories</h4>` +
+      (collected.length
+        ? `<p>${collected.map((d) => docNames[d]).join(" &middot; ")}</p>`
+        : `<p class="arc-locked">No documents recovered yet.</p>`) + `</div>`;
+    html += `<div class="arc-section"><h4>Hidden documents</h4>` +
+      (History.secretSeen
+        ? `<p class="arc-dim">Consent form, Session 7 of 7 — &ldquo;Subject understands that nothing in the room can be changed — only faced.&rdquo;</p>`
+        : `<p class="arc-locked">Something waits beneath the floor. Find all eight.</p>`) +
+      (History.loopFound
+        ? `<p class="arc-dim">The loop — &ldquo;You entered a time from a night that is no longer rebuilt here. The room is remembering you.&rdquo;</p>`
+        : History.plays > 0
+          ? `<p class="arc-locked">A second document exists. The old codes still mean something.</p>` : "") + `</div>`;
+  }
+  if (wantAch) {
+    html += `<div class="arc-section"><h4>Achievements</h4><div class="arc-chips">` +
+      Object.entries(ACHIEVEMENTS).map(([id, a]) =>
+        `<span class="ach-chip${ach.includes(id) ? "" : " locked"}" title="${a.desc}">${a.name}</span>`).join("") + `</div></div>`;
+  }
+  if (wantMem) {
+    html += `<div class="arc-section"><h4>Concept sketches</h4><div class="arc-sketches">
+        <div class="arc-sketch"><div class="sk-clock"></div><span>THE CLOCK</span></div>
+        <div class="arc-sketch"><div class="sk-door"></div><span>THE DOOR</span></div>
+        <div class="arc-sketch"><div class="sk-env"></div><span>THE ENVELOPE</span></div>
+        <div class="arc-sketch"><div class="sk-chair"></div><span>THE CHAIR</span></div>
+      </div></div>`;
+    html += `<div class="arc-section"><h4>Developer commentary</h4>
+      <p class="arc-dim">The apartment was built four walls at a time, in CSS gradients and shadows — no images, no engine.
+      Every code you typed was generated the moment you chose a difficulty, and every clue was written to agree with it.
+      The rain is white noise through a bandpass filter; the thunder is the same noise, slower and lower.
+      The white chair was drawn last. It was always going to be a chair.</p></div>`;
+  }
   $("archive-body").innerHTML = html;
 }
-$("btn-archive").addEventListener("click", () => { renderArchive(); show($("archive-overlay")); Sound.page(); });
+function openArchive(mode) { renderArchive(mode); show($("archive-overlay")); Sound.page(); }
 $("archive-close").addEventListener("click", () => hide($("archive-overlay")));
 $("archive-overlay").addEventListener("click", (e) => { if (e.target === $("archive-overlay")) hide($("archive-overlay")); });
 
@@ -2158,10 +2155,154 @@ Atmosphere.update = function () {
 
 /* ── Boot-time V6 ── */
 setupReplay();
-if (History.plays > 0) show($("btn-archive"));
 // restore per-save adaptive bits on continue
 const _applyState6 = applyStateToDOM;
 applyStateToDOM = function () {
   _applyState6();
   if (state.helperStickyDone) show($("helper-sticky"));
 };
+
+/* ═══════════════════════════════════════════════
+   V7 — FRAGMENTS PLATFORM
+   Chapter framework. Memory 01 (The Apartment) is
+   the first registered memory; future memories add
+   an entry here plus their own content — the shared
+   systems (inventory, save, notebook, achievements,
+   behavior, difficulty, atmosphere, events, story
+   flags, distortion, audio, statistics) are reused.
+   ═══════════════════════════════════════════════ */
+
+const Fragments = {
+  PROG_KEY: "fragments_progress_v1",
+
+  /* Memory registry. To add a memory: append an entry with an id,
+     a launch() that shows its content, and set available: true.
+     Locked entries render as silhouettes with hidden names. */
+  registry: [
+    { id: "m01", num: "01", title: "The Apartment", available: true,
+      launch() { Fragments.launchM01(); } },
+    { id: "m02", num: "02", title: "The Platform", available: false },
+    { id: "m03", num: "03", title: "The Office", available: false },
+    { id: "m04", num: "04", title: "The White Room", available: false },
+  ],
+
+  progress: Object.assign({ unlocked: 1, completed: {}, flags: [] },
+    loadJSON("fragments_progress_v1", {})),
+  saveProgress() { localStorage.setItem(this.PROG_KEY, JSON.stringify(this.progress)); },
+
+  /* Cross-memory story flags: future memories can test discoveries
+     made in earlier ones, e.g. Fragments.hasFlag("faced_the_minute"). */
+  flag(name) {
+    if (!this.progress.flags.includes(name)) {
+      this.progress.flags.push(name);
+      this.saveProgress();
+    }
+  },
+  hasFlag(name) { return this.progress.flags.includes(name); },
+
+  complete(id) {
+    const idx = this.registry.findIndex((m) => m.id === id);
+    if (idx === -1) return;
+    const first = !this.progress.completed[id];
+    this.progress.completed[id] = true;
+    this.progress.unlocked = Math.max(this.progress.unlocked, idx + 2);
+    this.saveProgress();
+    if (first && this.registry[idx + 1]) {
+      setTimeout(() => toast("A new memory is surfacing. Check Memory Select.", 5000, true), 1500);
+    }
+  },
+
+  /* ── Screens ── */
+  SCREENS: ["title-main", "title-continue", "title-select", "title-credits", "title-difficulty"],
+  showScreen(id) {
+    this.SCREENS.forEach((s) => hide($(s)));
+    show($(id));
+  },
+
+  refreshMenu() {
+    if (loadSave()) show($("menu-continue")); else hide($("menu-continue"));
+  },
+
+  renderMemorySelect() {
+    const box = $("memory-cards");
+    box.innerHTML = "";
+    this.registry.forEach((m, i) => {
+      const unlocked = i < this.progress.unlocked;
+      const done = !!this.progress.completed[m.id];
+      const card = document.createElement("button");
+      const playable = unlocked && m.available;
+      card.className = "mem-card " + (playable ? "playable" : "locked");
+      const name = !unlocked ? "?????" : (m.available ? m.title : "Recovering…");
+      const status = done ? "Recalled — replay anytime"
+        : !unlocked ? "Locked"
+        : m.available ? (loadSave() ? "Recall in progress" : "Ready to recall")
+        : "This memory has not surfaced yet";
+      card.innerHTML =
+        `<span class="mem-num">${m.num}</span>
+         <span class="mem-info"><span class="mem-name">${name}</span>
+         <span class="mem-status">${status}</span></span>` +
+        (done ? `<span class="mem-check">&#10003;</span>` : `<span class="mem-silhouette"></span>`);
+      card.addEventListener("click", () => {
+        Sound.click();
+        if (!unlocked) { toast("This memory is still buried. Finish the one before it."); return; }
+        if (!m.available) { toast("This memory has not surfaced yet. It will, in time."); return; }
+        m.launch();
+      });
+      box.appendChild(card);
+    });
+  },
+
+  launchM01() {
+    const saved = loadSave();
+    if (saved) {
+      $("continue-sub").innerHTML =
+        `An unfinished recall was found — <b>${saved.difficulty.toUpperCase()}</b>, ` +
+        `${PROGRESS_FLAGS.filter((f) => saved[f]).length}/12 solved, ${formatTime(saved.elapsed)} on the clock.`;
+      this.showScreen("title-continue");
+    } else {
+      this.showScreen("title-difficulty");
+    }
+  },
+};
+
+/* ── Menu wiring ── */
+$("menu-continue").addEventListener("click", () => {
+  Sound.ensure(); Sound.click();
+  $("btn-continue").click();
+});
+$("menu-new").addEventListener("click", () => {
+  Sound.ensure(); Sound.click();
+  if (loadSave() && !confirm("A recall is in progress. Beginning again will abandon it. Continue?")) return;
+  clearSave();
+  Fragments.showScreen("title-difficulty");
+});
+$("menu-select").addEventListener("click", () => {
+  Sound.ensure(); Sound.click();
+  Fragments.renderMemorySelect();
+  Fragments.showScreen("title-select");
+});
+$("menu-achievements").addEventListener("click", () => { Sound.ensure(); openArchive("ach"); });
+$("menu-memories").addEventListener("click", () => { Sound.ensure(); openArchive("mem"); });
+$("menu-settings").addEventListener("click", () => {
+  Sound.ensure(); Sound.click();
+  $("audio-panel").classList.toggle("hidden");
+});
+$("menu-credits").addEventListener("click", () => {
+  Sound.ensure(); Sound.click();
+  Fragments.showScreen("title-credits");
+});
+document.querySelectorAll(".menu-back").forEach((b) =>
+  b.addEventListener("click", () => { Sound.click(); Fragments.showScreen("title-main"); Fragments.refreshMenu(); }));
+
+/* ── Completing Memory 01 feeds the platform ── */
+const _endGame7 = endGame;
+endGame = function () {
+  _endGame7();
+  Fragments.complete("m01");
+  Fragments.flag("faced_the_minute");                     // future memories may reference this
+  if (state.letterRead) Fragments.flag("knows_it_was_chosen");
+  if (state.collected.length === 8) Fragments.flag("found_all_coins");
+};
+
+/* ── Platform boot ── */
+Fragments.refreshMenu();

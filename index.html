@@ -3,30 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Apartment — An Escape Room</title>
+<title>Fragments — A Psychological Puzzle Experience</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- ═══════════ TITLE SCREEN ═══════════ -->
+<!-- ═══════════ MAIN MENU ═══════════ -->
 <div id="title-screen">
   <div class="title-inner" id="title-main">
-    <h1>THE APARTMENT</h1>
-    <p class="title-sub" id="title-tagline">You wake up alone in an apartment you almost remember.<br>The door is locked. On the coffee table, an envelope.</p>
-    <div class="title-btn-row">
-      <button id="btn-start" class="btn-primary">Begin</button>
-      <button id="btn-archive" class="btn-primary ghost hidden">Archive</button>
-    </div>
+    <h1 class="fr-title">FRAGMENTS</h1>
+    <p class="fr-sub">A PSYCHOLOGICAL PUZZLE EXPERIENCE</p>
+    <nav class="menu-list">
+      <button id="menu-continue" class="menu-btn hidden">Continue</button>
+      <button id="menu-new" class="menu-btn">New Game</button>
+      <button id="menu-select" class="menu-btn">Memory Select</button>
+      <button id="menu-achievements" class="menu-btn">Achievements</button>
+      <button id="menu-memories" class="menu-btn">Collected Memories</button>
+      <button id="menu-settings" class="menu-btn">Settings</button>
+      <button id="menu-credits" class="menu-btn">Credits</button>
+    </nav>
+    <p class="title-tag-small" id="title-tagline"></p>
   </div>
 
-  <!-- Continue / New game choice (shown when a save exists) -->
+  <!-- Resume / restart choice for a memory with a save in progress -->
   <div class="title-inner hidden" id="title-continue">
-    <h1>WELCOME BACK</h1>
-    <p class="title-sub" id="continue-sub">An unfinished escape was found.</p>
+    <h1>MEMORY 01</h1>
+    <p class="title-sub" id="continue-sub">An unfinished recall was found.</p>
     <div class="title-btn-row">
-      <button id="btn-continue" class="btn-primary">Continue Previous Game</button>
-      <button id="btn-newgame" class="btn-primary ghost">Start New Game</button>
+      <button id="btn-continue" class="btn-primary">Resume Recall</button>
+      <button id="btn-newgame" class="btn-primary ghost">Begin Again</button>
     </div>
+    <p class="menu-back-row"><button class="menu-back" data-back>&larr; back</button></p>
+  </div>
+
+  <!-- Memory select: the timeline of recalls -->
+  <div class="title-inner hidden" id="title-select">
+    <h1 class="diff-heading">MEMORIES</h1>
+    <div id="memory-cards"></div>
+    <p class="menu-back-row"><button class="menu-back" data-back>&larr; back</button></p>
+  </div>
+
+  <!-- Credits -->
+  <div class="title-inner hidden" id="title-credits">
+    <h1 class="diff-heading">CREDITS</h1>
+    <div class="credits-body">
+      <p><b>FRAGMENTS</b></p>
+      <p class="cr-dim">A psychological puzzle experience</p>
+      <p>Design, writing &amp; engineering — built in vanilla HTML, CSS, and JavaScript.<br>
+      No frameworks. No images. No audio files.</p>
+      <p class="cr-dim">Every room is drawn in gradients and shadows.<br>
+      Every sound is synthesized the moment you hear it.</p>
+      <p class="cr-dim">Memory 01 — The Apartment</p>
+    </div>
+    <p class="menu-back-row"><button class="menu-back" data-back>&larr; back</button></p>
   </div>
 
   <!-- Difficulty selection -->
@@ -47,6 +76,7 @@
         <span class="diff-desc">No hints &middot; no highlights<br>5 attempts per keypad<br>Ranked completion</span>
       </button>
     </div>
+    <p class="menu-back-row"><button class="menu-back" data-back>&larr; back</button></p>
   </div>
 </div>
 
@@ -501,9 +531,6 @@
     <p class="note-close-hint">Click anywhere to close</p>
   </div>
 
-  <!-- Toast messages -->
-  <div id="toast" class="hidden"></div>
-
   <!-- Achievement toast -->
   <div id="achievement-toast" class="hidden">
     <span class="ach-label">ACHIEVEMENT</span>
@@ -557,6 +584,9 @@
     </div>
   </div>
 </div>
+
+<!-- Toast messages (body-level so they show over menus and endings too) -->
+<div id="toast" class="hidden"></div>
 
 <!-- ═══════════ ARCHIVE (persistent unlockables) ═══════════ -->
 <div id="archive-overlay" class="hidden">

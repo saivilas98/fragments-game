@@ -1628,3 +1628,83 @@ body.replay .rug-front { transform: translateX(-10px); }
 .sk-env::before { content: ""; position: absolute; inset: 0; clip-path: polygon(0 0, 50% 60%, 100% 0); background: #666; }
 .arc-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 #notebook-scroll { flex: 1; min-height: 0; }
+
+/* ═══════════════════════════════════════════════
+   V7 — FRAGMENTS platform: main menu, memory
+   select, credits
+   ═══════════════════════════════════════════════ */
+
+.fr-title {
+  font-size: clamp(2.6rem, 7vw, 5rem) !important;
+  letter-spacing: 0.55em !important;
+  margin-bottom: 10px !important;
+}
+.fr-sub {
+  color: var(--text-dim); letter-spacing: 0.42em; font-size: 0.68rem;
+  margin-bottom: 54px;
+}
+.menu-list { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.menu-btn {
+  background: transparent; border: none;
+  color: var(--text-dim); font-size: 0.95rem;
+  letter-spacing: 0.32em; text-transform: uppercase;
+  padding: 10px 34px; position: relative;
+  transition: color 0.3s, letter-spacing 0.3s;
+}
+.menu-btn:hover { color: var(--accent); letter-spacing: 0.4em; }
+.menu-btn:hover::before { content: "\2014"; position: absolute; left: 0; color: var(--accent-soft); }
+#menu-continue { color: var(--accent); }
+.title-tag-small {
+  margin-top: 42px; color: var(--text-dim); font-size: 0.75rem;
+  font-style: italic; line-height: 1.8; opacity: 0.7;
+}
+.menu-back-row { margin-top: 36px; }
+.menu-back {
+  background: transparent; border: none; color: var(--text-dim);
+  font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase;
+  transition: color 0.25s;
+}
+.menu-back:hover { color: var(--accent); }
+
+/* ── Memory select cards ── */
+#memory-cards { display: flex; flex-direction: column; gap: 14px; align-items: stretch; width: 420px; max-width: 88vw; margin: 0 auto; }
+.mem-card {
+  display: flex; align-items: center; gap: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px; padding: 18px 22px;
+  color: var(--text); text-align: left;
+  transition: all 0.35s var(--ease);
+  position: relative;
+}
+.mem-card.playable:hover {
+  border-color: var(--accent); transform: translateX(6px);
+  background: rgba(201, 168, 106, 0.06);
+}
+.mem-card.locked { opacity: 0.45; cursor: default; }
+.mem-card.locked:hover { border-color: rgba(255, 255, 255, 0.14); }
+.mem-num {
+  font-size: 1.3rem; font-weight: 200; color: var(--accent);
+  letter-spacing: 0.1em; min-width: 46px;
+}
+.mem-card.locked .mem-num { color: var(--text-dim); }
+.mem-info { flex: 1; }
+.mem-name { display: block; font-size: 0.95rem; letter-spacing: 0.14em; }
+.mem-status { display: block; font-size: 0.65rem; letter-spacing: 0.2em; color: var(--text-dim); margin-top: 4px; text-transform: uppercase; }
+.mem-check { color: var(--accent); font-size: 1.1rem; }
+.mem-card .mem-silhouette {
+  width: 34px; height: 34px; border-radius: 6px;
+  background: linear-gradient(150deg, #2a3140, #1c222c);
+}
+
+/* ── Credits ── */
+.credits-body { max-width: 460px; margin: 0 auto; }
+.credits-body p { line-height: 2; margin-bottom: 18px; letter-spacing: 0.05em; font-size: 0.92rem; }
+.credits-body .cr-dim { color: var(--text-dim); font-size: 0.82rem; font-style: italic; }
+
+/* archive section: per-memory grouping header */
+.arc-memory-head {
+  font-weight: 300; letter-spacing: 0.35em; font-size: 0.78rem;
+  color: var(--text); margin-top: 26px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--panel-edge);
+}
