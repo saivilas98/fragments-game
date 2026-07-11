@@ -209,3 +209,25 @@ M2.start = function () {
     intro.remove();
   });
 };
+
+
+/* ── Sprint 1.5b: real-metro language — friezes, hung signs, light shafts ── */
+["tickethall", "waiting"].forEach((a) => m2Dress(a, 0, [["st-frieze", ""]]));
+m2Dress("waiting", 1, [["st-frieze", ""]]);
+m2Dress("lostfound", 0, [["st-frieze", "top:24%"]]);
+m2Dress("tickethall", 0, [
+  ["st-shaft", "left:16%"], ["st-shaft", "right:16%"],
+]);
+m2Dress("waiting", 0, [["st-shaft", "left:24%"], ["st-shaft", "right:28%"]]);
+m2Dress("p1", 0, [["st-shaft amber", "left:14%"], ["st-shaft amber", "right:20%"]]);
+m2Dress("p2", 0, [["st-shaft amber", "left:28%"]]);
+m2Dress("p7", 0, [["st-shaft amber", "left:10%"], ["st-shaft amber", "right:30%"]]);
+m2Dress("office", 0, [["st-shaft", "left:30%"]]);
+// suspend the wayfinding from the ceiling like real metro signage
+Object.values(M2_AREAS).forEach((area) => area.views.forEach((v) =>
+  v.items.forEach((it) => {
+    if (it[0] === "st-dirsign" || it[0] === "st-exitsign") {
+      it[0] += " st-hang";
+      it[1] = it[1].replace(/top:\d+%/, "top:15%");
+    }
+  })));
