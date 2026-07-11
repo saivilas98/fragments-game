@@ -68,7 +68,7 @@ const Fragments = {
       const card = document.createElement("button");
       const playable = unlocked && m.available;
       card.className = "mem-card " + (playable ? "playable" : "locked");
-      const name = !unlocked ? "?????" : (m.available ? m.title : "Recovering…");
+      const name = !unlocked ? "?????" : (m.available || m.reveal ? m.title : "Recovering…");
       const status = done ? "Recalled — replay anytime"
         : !unlocked ? "Locked"
         : m.available ? (loadSave() ? "Recall in progress" : "Ready to recall")
