@@ -1258,3 +1258,88 @@
 .m2c-unlock .u-name { font-size: 1.1rem; letter-spacing: 0.3em; color: #e8e6e1; }
 .m2c-unlock .u-name b { color: #d8973c; font-weight: 400; }
 .m2c-btn-row { animation: endLine 2s var(--ease) 5.6s both; }
+
+/* ═══════════════════════════════════════════════
+   SPRINT 1-LAYER — missions, field kit, status,
+   emergency lighting (additive onboarding pass)
+   ═══════════════════════════════════════════════ */
+
+/* emergency lighting: a warm half-light between dead and powered */
+#m2.emlight::after { background: rgba(4, 6, 10, 0.10); }
+#m2.emlight .st-lamp { opacity: 0.72; }
+#m2.emlight .st-sign, #m2.emlight .st-roundel { filter: brightness(1.18); }
+#m2.emlight .st-digital { border-color: #3d4653; }
+
+/* flashlight beam follows the cursor until the lights come back */
+#m2-torch {
+  position: absolute; inset: 0; z-index: 22; pointer-events: none;
+  background: radial-gradient(circle 190px at var(--tx, 50%) var(--ty, 55%),
+    rgba(240, 232, 205, 0.13), rgba(240, 232, 205, 0.05) 45%, transparent 70%);
+}
+
+/* pickups */
+.st-flash { position: absolute; width: 46px; height: 14px; border-radius: 7px;
+  background: linear-gradient(90deg, #d8b93c 0 30%, #3a4148 30%); transform: rotate(-10deg); }
+.st-flash::after { content: ""; position: absolute; left: -7px; top: 2px; width: 8px; height: 10px;
+  background: rgba(240, 232, 205, 0.5); border-radius: 2px; filter: blur(1px); }
+.st-mkey { position: absolute; width: 40px; height: 13px;
+  background: linear-gradient(#c2cad6, #7a8290); border-radius: 2px;
+  clip-path: polygon(0 30%, 55% 30%, 55% 0, 70% 0, 70% 30%, 82% 30%, 82% 0, 100% 0, 100% 100%, 55% 100%, 55% 70%, 0 70%); }
+.st-fmap { position: absolute; width: 36px; height: 26px;
+  background: repeating-linear-gradient(90deg, #d8d2c2 0 11px, #c2bcac 11px 12px); border-radius: 2px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); transform: rotate(5deg); }
+
+/* emergency cabinet (waiting hall) */
+.st-emcab { position: absolute; width: 74px; height: 110px;
+  background: linear-gradient(150deg, #57432a, #3a2c1a); border-radius: 5px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55); }
+.st-emcab::before { content: "⚡"; position: absolute; left: 0; right: 0; top: 32%;
+  text-align: center; font-size: 1.2rem; color: #d8b93c; opacity: 0.85; }
+.st-emcab::after { content: ""; position: absolute; left: 44%; top: 12%; width: 10px; height: 14px;
+  background: #1c1710; border-radius: 2px; }
+#m2.emlight .st-emcab { box-shadow: 0 12px 26px rgba(0,0,0,0.55), 0 0 22px rgba(216, 185, 60, 0.25); }
+
+/* the STATION OPERATIONS sign, revealed by emergency light */
+.need-em { display: none; }
+#m2.emlight .need-em { display: block; animation: lampFlick 2.4s steps(1) 1; }
+
+/* mission control (inside the map overlay) */
+.m2-mission-head {
+  font-weight: 300; letter-spacing: 0.3em; font-size: 0.62rem;
+  color: #4fa86a; margin: 4px 0 8px;
+}
+.m2-mission-name { font-size: 0.9rem; letter-spacing: 0.1em; color: var(--text); margin-bottom: 10px; }
+.m2-obj { display: flex; gap: 10px; align-items: baseline; padding: 4px 0;
+  font-size: 0.78rem; color: var(--text-dim); letter-spacing: 0.06em; }
+.m2-obj .box { font-family: "SF Mono", Menlo, monospace; color: #57606b; }
+.m2-obj.done { color: #7a8874; text-decoration: line-through; }
+.m2-obj.done .box { color: #4fa86a; text-decoration: none; }
+.m2-mission-divider { border-bottom: 1px solid rgba(255, 255, 255, 0.07); margin: 14px 0; }
+
+/* station status */
+.m2-status { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+.m2-status-row { display: flex; align-items: center; gap: 10px; font-size: 0.7rem; letter-spacing: 0.16em; color: var(--text-dim); }
+.m2-status-row .sdot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.sdot.red { background: #8a3428; box-shadow: 0 0 6px rgba(200, 70, 50, 0.5); }
+.sdot.amber { background: #c99a3c; box-shadow: 0 0 6px rgba(216, 165, 60, 0.6); }
+.sdot.green { background: #4fa86a; box-shadow: 0 0 6px rgba(80, 200, 120, 0.6); }
+.m2-status-row .sval { margin-left: auto; color: var(--text); font-size: 0.66rem; }
+
+/* field kit panel */
+.kit-row { display: flex; gap: 16px; align-items: center; padding: 12px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.kit-icon { width: 60px; height: 40px; position: relative; flex-shrink: 0; }
+.kit-icon > div { position: static !important; margin: 6px auto; }
+.kit-name { font-size: 0.82rem; letter-spacing: 0.12em; color: var(--text); }
+.kit-desc { font-size: 0.72rem; color: var(--text-dim); line-height: 1.6; }
+
+/* maintenance-note hint */
+.m2-hintnote {
+  font-family: Georgia, serif; font-style: italic;
+  background: linear-gradient(150deg, #efe6d2, #ded2b8);
+  color: #4a4133; border-radius: 3px; padding: 22px 24px;
+  line-height: 1.9; font-size: 0.92rem;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+  transform: rotate(-0.8deg);
+}
+.m2-hintnote .sig { display: block; text-align: right; margin-top: 10px; font-size: 0.8rem; color: #7a6a52; }
