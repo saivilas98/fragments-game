@@ -374,3 +374,263 @@
 #m2 button { border: none; background: none; color: inherit; }
 #m2 button.st-exit { background: rgba(14, 18, 24, 0.72); border: 1px solid rgba(216, 151, 60, 0.35); }
 #m2 button.st-exit.locked { border-color: rgba(255, 255, 255, 0.12); }
+
+/* ═══════════════════════════════════════════════
+   SPRINT 1.5 — readability & art direction pass
+   Overrides and additions; loads after the base
+   station styles in this same file.
+   ═══════════════════════════════════════════════ */
+
+/* ── Lighting lift: dim, never hard to read ── */
+#m2::after { background: rgba(4, 6, 10, 0.18); }
+#m2.m2p1::after { background: rgba(4, 6, 10, 0.14); }
+#m2.m2p2::after { background: rgba(4, 6, 10, 0.04); }
+.m2bg-hall {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 118px, rgba(255,255,255,0.035) 118px 120px),
+    repeating-linear-gradient(transparent 0 58px, rgba(255,255,255,0.03) 58px 60px),
+    linear-gradient(to bottom, #1d2430 0%, #242b37 52%, #171c24 70%, #10131a 100%);
+}
+.m2bg-platform {
+  background:
+    radial-gradient(ellipse at 30% 10%, rgba(216, 151, 60, 0.16), transparent 45%),
+    radial-gradient(ellipse at 75% 10%, rgba(216, 151, 60, 0.13), transparent 45%),
+    linear-gradient(to bottom, #12161d 0%, #1b212b 55%, #151a22 72%, #0b0e13 100%);
+}
+.m2bg-office {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(216, 180, 120, 0.13), transparent 55%),
+    linear-gradient(to bottom, #211f19 0%, #292620 55%, #1a1812 72%, #100f0b 100%);
+}
+.m2bg-entrance {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(90, 120, 170, 0.10), transparent 60%),
+    linear-gradient(to bottom, #0a0e16 0%, #131a26 38%, #1d232d 62%, #141922 100%);
+}
+.m2bg-tunnel {
+  background:
+    radial-gradient(ellipse at 50% 55%, #1a202a 0%, #0e1218 55%, #070a0e 100%);
+}
+/* lost & found gets its own institutional green cast */
+#m2 [data-area="lostfound"] {}
+.m2bg-office.m2-lf {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(140, 190, 150, 0.09), transparent 55%),
+    linear-gradient(to bottom, #1a211d 0%, #212823 55%, #141a16 72%, #0d110e 100%);
+}
+/* control room: signal-teal glow */
+.m2bg-tunnel.m2-ctrl {
+  background:
+    radial-gradient(ellipse at 65% 40%, rgba(111, 181, 168, 0.10), transparent 50%),
+    radial-gradient(ellipse at 50% 55%, #171d26 0%, #0d1117 55%, #060809 100%);
+}
+
+/* ── Tracks: rails, sleepers, ballast, drainage ── */
+.st-track {
+  height: 22%;
+  background:
+    /* near rail */
+    linear-gradient(to bottom, transparent 58%, #6a7280 58%, #c2cad6 61%, #565c66 64%, transparent 64%),
+    /* far rail */
+    linear-gradient(to bottom, transparent 26%, #58606c 26%, #a8b1be 28.5%, #454b55 31%, transparent 31%),
+    /* sleepers */
+    repeating-linear-gradient(90deg, #241f16 0 38px, rgba(36, 31, 22, 0) 38px 72px),
+    /* ballast */
+    repeating-linear-gradient(37deg, #17140f 0 5px, #201c14 5px 9px, #120f0b 9px 13px),
+    linear-gradient(#0e1014, #080a0d);
+}
+.st-track::before { /* drainage channel */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 6%;
+  height: 9px; top: auto;
+  background: linear-gradient(#05070a, #0c1016);
+  box-shadow: none; border-radius: 2px;
+}
+.st-track::after { /* rain-wet rail glint */
+  content: ""; position: absolute; left: 12%; width: 30%;
+  top: 58%; height: 4px;
+  background: linear-gradient(90deg, transparent, rgba(200, 218, 240, 0.35), transparent);
+  animation: railGlint 6s ease-in-out infinite;
+}
+@keyframes railGlint { 0%, 100% { opacity: 0.2; transform: translateX(0); } 50% { opacity: 0.7; transform: translateX(120%); } }
+
+/* ── Platform edge: overhang shadow + tactile strip + markings ── */
+.st-edge {
+  bottom: 22%; height: 16px;
+  background: linear-gradient(#39414d, #232a33 60%, #161b21);
+  box-shadow: 0 14px 18px -6px rgba(0, 0, 0, 0.75); /* platform casts onto tracks */
+}
+.st-edge::before { /* tactile safety strip: raised domes */
+  content: ""; top: -12px; height: 10px; left: 0; right: 0; position: absolute;
+  background:
+    radial-gradient(circle at 8px 5px, rgba(216, 168, 60, 0.85) 2.5px, transparent 3px),
+    linear-gradient(#4a3d1c, #33290f);
+  background-size: 22px 10px, 100% 100%;
+  opacity: 0.85;
+}
+.st-edge::after { /* stencilled platform marking */
+  content: "MIND THE GAP        MIND THE GAP        MIND THE GAP";
+  position: absolute; left: 0; right: 0; top: -34px;
+  font-size: 0.6rem; letter-spacing: 0.4em; white-space: nowrap; overflow: hidden;
+  color: rgba(232, 228, 218, 0.5); text-align: center;
+}
+
+/* ── Signage system ── */
+.st-roundel {
+  position: absolute; width: 92px; height: 92px; border-radius: 50%;
+  background: #1c2755; border: 7px solid #e8ecf5;
+  display: flex; align-items: center; justify-content: center;
+  color: #f0f3f8; font-size: 2.2rem; font-weight: 200;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 30px rgba(216, 151, 60, 0.10);
+}
+.st-roundel::after { content: ""; position: absolute; left: -14%; right: -14%; top: 42%; height: 16%;
+  background: #d8973c; z-index: -1; border-radius: 3px; }
+.st-exitsign {
+  position: absolute; padding: 6px 16px;
+  background: linear-gradient(#1d4a2a, #143a1e);
+  color: #a8e0b4; font-size: 0.68rem; letter-spacing: 0.3em;
+  border-radius: 4px; border: 1px solid rgba(168, 224, 180, 0.35);
+  box-shadow: 0 0 18px rgba(120, 220, 140, 0.18), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+#m2.m2p2 .st-exitsign { box-shadow: 0 0 26px rgba(120, 220, 140, 0.35), 0 4px 10px rgba(0, 0, 0, 0.5); }
+.st-dirsign {
+  position: absolute; padding: 7px 18px;
+  background: linear-gradient(#1c2755, #141d40);
+  color: #d5dcec; font-size: 0.65rem; letter-spacing: 0.24em;
+  border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.st-safesign {
+  position: absolute; padding: 5px 12px;
+  background: linear-gradient(#4a3413, #33240d);
+  color: #e8c58a; font-size: 0.58rem; letter-spacing: 0.2em;
+  border-radius: 3px; border: 1px solid rgba(232, 197, 138, 0.3);
+}
+.st-infoboard {
+  position: absolute; width: 120px; height: 88px;
+  background:
+    repeating-linear-gradient(rgba(220, 214, 200, 0.14) 0 3px, transparent 3px 10px),
+    linear-gradient(150deg, #262d38, #1a2029);
+  border: 5px solid #333b47; border-radius: 4px;
+  padding: 8px;
+}
+
+/* ── The landmark: central departure board ── */
+.st-board.main {
+  width: 420px; height: 150px; font-size: 0.72rem;
+  border-width: 5px; border-color: #333b47;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6), 0 0 50px rgba(216, 151, 60, 0.06);
+}
+#m2.m2p2 .st-board.main { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6), 0 0 60px rgba(216, 151, 60, 0.16); }
+.st-board.far {
+  width: 190px; height: 76px; font-size: 0.42rem;
+  opacity: 0.8; filter: brightness(0.8);
+  pointer-events: none;
+}
+
+/* ── Depth & architecture ── */
+.st-farwall {
+  position: absolute; left: 0; right: 0; top: 30%; height: 26%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 70px, rgba(0, 0, 0, 0.22) 70px 72px),
+    linear-gradient(to bottom, rgba(16, 20, 27, 0.55), rgba(10, 13, 18, 0.75));
+  pointer-events: none;
+}
+.st-beam {
+  position: absolute; left: 0; right: 0; height: 22px;
+  background: linear-gradient(#0e1218, #151b23 60%, #0a0d12);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.st-fgshadow {
+  position: absolute; top: 0; bottom: 0; width: 13%;
+  background: linear-gradient(90deg, rgba(4, 5, 8, 0.85), transparent);
+  filter: blur(3px);
+  pointer-events: none; z-index: 18;
+}
+.st-fgshadow.r { right: 0; transform: scaleX(-1); left: auto; }
+.st-fgshadow.l { left: 0; }
+.st-lightpool {
+  position: absolute; height: 12%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 100%, rgba(220, 230, 250, 0.10), transparent 70%);
+}
+.st-lightpool.amber { background: radial-gradient(ellipse at 50% 100%, rgba(216, 151, 60, 0.12), transparent 70%); }
+#m2.m2p2 .st-lightpool { opacity: 1.6; }
+
+/* ── Rain grounding: puddles, wet floor, debris ── */
+.st-puddle {
+  position: absolute; height: 14px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse, rgba(160, 190, 230, 0.14) 0%, rgba(120, 150, 200, 0.06) 55%, transparent 75%);
+}
+.st-puddle::after {
+  content: ""; position: absolute; left: 20%; right: 20%; top: 40%; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(210, 228, 250, 0.35), transparent);
+  animation: puddleShimmer 4.5s ease-in-out infinite;
+}
+@keyframes puddleShimmer { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.8; } }
+.st-wetsign {
+  position: absolute; width: 40px; height: 58px;
+  background: linear-gradient(160deg, #c9b23c, #a08b26);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.st-wetsign::after {
+  content: "!"; position: absolute; left: 0; right: 0; bottom: 8px;
+  text-align: center; color: #241f08; font-weight: 700; font-size: 1rem;
+}
+.st-debris {
+  position: absolute; width: 26px; height: 16px; pointer-events: none;
+  background: linear-gradient(#d8d2c2, #b0aa9c);
+  opacity: 0.5; border-radius: 1px;
+  animation: debrisDrift 13s ease-in-out infinite;
+}
+@keyframes debrisDrift {
+  0%, 100% { transform: translate(0, 0) rotate(4deg); }
+  40% { transform: translate(60px, -4px) rotate(40deg); }
+  55% { transform: translate(74px, 0) rotate(48deg); }
+}
+.st-cart {
+  position: absolute; width: 90px; height: 90px;
+}
+.st-cart::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 60%;
+  background: linear-gradient(#c9c23c, #a09a26); border-radius: 6px; opacity: 0.85; }
+.st-cart::after { content: ""; position: absolute; left: 10%; width: 14px; height: 14px; bottom: 8px;
+  border-radius: 50%; background: #22252c; box-shadow: 52px 0 #22252c; }
+
+/* ── Parallax layers (JS sets --m2x / --m2y) ── */
+.st-farwall, .st-board.far, .st-beam {
+  transform: translateX(calc(var(--m2x, 0) * -5px));
+  transition: transform 0.7s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+.st-fgshadow {
+  transform: translateX(calc(var(--m2x, 0) * 10px));
+  transition: transform 0.7s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+.st-fgshadow.r { transform: scaleX(-1) translateX(calc(var(--m2x, 0) * -10px)); }
+
+/* ── Cinematic opening ── */
+#m2-intro {
+  position: absolute; inset: 0; z-index: 80;
+  background: #030405;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 26px; cursor: pointer;
+}
+#m2-intro.lifting { animation: introLift 3.2s ease-out forwards; }
+@keyframes introLift {
+  0% { opacity: 1; } 30% { opacity: 1; background: #030405; }
+  55% { opacity: 0.65; background: #05070c; }
+  70% { opacity: 0.85; }   /* lights stutter on */
+  100% { opacity: 0; visibility: hidden; }
+}
+#m2-intro .intro-title {
+  font-size: 1.4rem; font-weight: 200; letter-spacing: 0.55em;
+  color: #d5dcec; opacity: 0;
+  animation: endLine 2.4s var(--ease) 1.2s both;
+}
+#m2-intro .intro-sub {
+  font-family: Georgia, serif; font-style: italic; font-size: 0.9rem;
+  color: #8a93a3; opacity: 0;
+  animation: endLine 2.4s var(--ease) 2.4s both;
+}
+#m2-intro .intro-skip {
+  position: absolute; bottom: 28px; font-size: 0.6rem; letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.25); text-transform: uppercase;
+}
