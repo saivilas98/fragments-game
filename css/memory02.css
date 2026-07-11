@@ -1534,3 +1534,67 @@
   color: var(--text-dim); padding: 3px 0;
 }
 .ops-selftest .stest b { color: #4fa86a; font-weight: 500; }
+
+/* ═══════════════════════════════════════════════
+   SPRINT 4-LAYER — crossing to Platform 7
+   ═══════════════════════════════════════════════ */
+
+/* after main power, the station's analog clocks visibly run — except Platform 7's */
+@keyframes clockRun { from { transform: rotate(102deg); } to { transform: rotate(462deg); } }
+#m2.mainpower .m2-scene:not([data-area="p7"]) .st-clockround::before {
+  animation: clockRun 240s linear infinite;
+}
+
+/* Platform 7, once verified: frozen-pristine, not abandoned */
+.m2-scene.m2-pristine { filter: brightness(1.1) saturate(1.05); }
+.m2-scene.m2-pristine .st-rainbeyond { opacity: 0.4; animation-duration: 0.8s; }
+.m2-scene.m2-pristine .st-puddle { opacity: 0.4; }
+.m2-scene.m2-pristine .st-sodium {
+  background: radial-gradient(ellipse at 50% 0%, rgba(232, 210, 160, 0.28), transparent 70%);
+}
+
+/* hush: the station holds its breath */
+#m2.hushed #fx-vignette { opacity: 0.9; }
+
+/* platform props */
+.st-flowers { position: absolute; width: 34px; height: 44px; }
+.st-flowers::before { content: ""; position: absolute; left: 10px; bottom: 0; width: 14px; height: 22px;
+  background: linear-gradient(#d8d2c2, #b0aa9c); clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); }
+.st-flowers::after { content: ""; position: absolute; left: 2px; top: 0; width: 30px; height: 22px;
+  background:
+    radial-gradient(circle at 6px 8px, #b9553f 4px, transparent 5px),
+    radial-gradient(circle at 16px 5px, #c9a86a 4px, transparent 5px),
+    radial-gradient(circle at 25px 9px, #7a5c8a 4px, transparent 5px),
+    radial-gradient(circle at 11px 14px, #4d6b52 5px, transparent 6px),
+    radial-gradient(circle at 21px 15px, #4d6b52 5px, transparent 6px); }
+.st-crane { position: absolute; width: 22px; height: 14px;
+  background: #e8e2d6; clip-path: polygon(0 100%, 30% 40%, 45% 55%, 60% 0, 72% 55%, 100% 70%, 70% 100%); }
+.st-ticketstub { position: absolute; width: 30px; height: 18px;
+  background: linear-gradient(90deg, #e8d9b0 0 70%, #d8c391 70%); border-radius: 2px;
+  border-left: 2px dashed rgba(90, 70, 40, 0.4); transform: rotate(-6deg); }
+
+/* conductor's office */
+.m2bg-conductor {
+  background:
+    radial-gradient(ellipse at 50% 16%, rgba(216, 180, 120, 0.10), transparent 55%),
+    linear-gradient(to bottom, #221e16 0%, #2a251b 55%, #181510 72%, #0e0c08 100%);
+}
+.st-manifest { position: absolute; width: 64px; height: 44px;
+  background: repeating-linear-gradient(#e8e2d2 0 5px, #d0c9b8 5px 6px); border-radius: 2px;
+  transform: rotate(-2deg); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45); }
+.st-journal { position: absolute; width: 54px; height: 40px;
+  background: linear-gradient(150deg, #57302a, #3a1d1a); border-radius: 3px 6px 6px 3px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.55); }
+.st-journal::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 3px;
+  background: rgba(232, 197, 138, 0.4); }
+.st-locker1 { position: absolute; width: 60px; height: 150px;
+  background: linear-gradient(150deg, #3d4a5e, #2a3342); border-radius: 4px; }
+.st-locker1::before { content: ""; position: absolute; left: 12%; right: 12%; top: 12%; height: 4px;
+  background: rgba(255, 255, 255, 0.12); box-shadow: 0 14px 0 rgba(255, 255, 255, 0.09); }
+
+/* journal reader */
+.cj-entry { font-family: Georgia, serif; margin-bottom: 18px; }
+.cj-date { font-size: 0.62rem; letter-spacing: 0.28em; color: #c99a3c; font-style: normal; margin-bottom: 5px; font-family: inherit; }
+.cj-text { font-style: italic; color: #d8d2c2; line-height: 1.9; font-size: 0.92rem; }
+.cj-last { text-align: center; font-size: 2rem; letter-spacing: 0.4em; color: #e8b34a;
+  padding: 26px 0 10px; text-shadow: 0 0 18px rgba(232, 179, 74, 0.5); font-family: "SF Mono", Menlo, monospace; }
