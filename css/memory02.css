@@ -1343,3 +1343,137 @@
   transform: rotate(-0.8deg);
 }
 .m2-hintnote .sig { display: block; text-align: right; margin-top: 10px; font-size: 0.8rem; color: #7a6a52; }
+
+/* ═══════════════════════════════════════════════
+   SPRINT 2-LAYER — the maintenance wing:
+   operations office, corridor, generators,
+   storage, cable access
+   ═══════════════════════════════════════════════ */
+
+/* dark wing: near-black until main power, navigable by torch */
+.m2-scene.m2-darkwing::after {
+  content: ""; position: absolute; inset: 0; z-index: 19;
+  background: rgba(2, 3, 5, 0.78); pointer-events: none;
+  transition: background 3s;
+}
+#m2.mainpower .m2-scene.m2-darkwing::after { background: rgba(2, 3, 5, 0.08); }
+#m2.iflash .m2-scene.m2-darkwing::after {
+  background: radial-gradient(circle 240px at var(--tx, 50%) var(--ty, 55%),
+    rgba(2, 3, 5, 0.12), rgba(2, 3, 5, 0.55) 55%, rgba(2, 3, 5, 0.82) 80%);
+}
+#m2.mainpower.iflash .m2-scene.m2-darkwing::after { background: rgba(2, 3, 5, 0.08); }
+
+.m2bg-wing {
+  background:
+    repeating-linear-gradient(transparent 0 46px, rgba(255,255,255,0.02) 46px 48px),
+    linear-gradient(to bottom, #14171c 0%, #191d23 55%, #101318 75%, #0a0c0f 100%);
+}
+
+/* generator hulk */
+.st-generator {
+  position: absolute; width: 190px; height: 150px;
+  background: linear-gradient(160deg, #3d4348 0%, #26292d 60%, #1b1d20 100%);
+  border-radius: 12px 12px 4px 4px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.6);
+}
+.st-generator::before { content: ""; position: absolute; left: 10%; right: 10%; top: 14%; height: 26%;
+  background: repeating-linear-gradient(90deg, #16181b 0 12px, #22252a 12px 24px); border-radius: 4px; }
+.st-generator::after { content: ""; position: absolute; right: 12%; bottom: 12%; width: 16px; height: 16px;
+  border-radius: 50%; background: #57302a; }
+.st-generator.running { animation: genShake 0.4s linear infinite; }
+.st-generator.running::after { background: #4fa86a; box-shadow: 0 0 12px rgba(80, 200, 120, 0.8); }
+@keyframes genShake { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0.6px, -0.4px); } }
+
+/* main distribution panel */
+.st-mainpanel {
+  position: absolute; width: 110px; height: 160px;
+  background: linear-gradient(150deg, #4a4438, #33302a);
+  border-radius: 6px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+}
+.st-mainpanel::before { content: ""; position: absolute; left: 16%; right: 16%; top: 10%; height: 20%;
+  background: #0e1013; border-radius: 3px; box-shadow: inset 0 0 8px #000; }
+.st-mainpanel::after { content: ""; position: absolute; left: 38%; bottom: 16%; width: 24%; height: 30%;
+  background: linear-gradient(#8a3428, #5e2018); border-radius: 4px; }
+#m2.mainpower .st-mainpanel::after { background: linear-gradient(#2a5e2a, #1f3a28); }
+
+/* storage shelving + cage */
+.st-shelves {
+  position: absolute; width: 220px; height: 190px;
+  background:
+    repeating-linear-gradient(#3a4148 0 8px, transparent 8px 60px),
+    linear-gradient(#22262c, #16191d);
+  border-left: 8px solid #2a2f36; border-right: 8px solid #2a2f36;
+}
+.st-cage {
+  position: absolute; width: 140px; height: 170px;
+  background: repeating-linear-gradient(90deg, rgba(140, 150, 165, 0.35) 0 3px, transparent 3px 22px),
+    repeating-linear-gradient(rgba(140, 150, 165, 0.35) 0 3px, transparent 3px 22px);
+  border: 4px solid #57606b; border-radius: 3px;
+}
+
+/* pipes & cable runs */
+.st-pipes {
+  position: absolute; left: 0; right: 0; height: 26px; pointer-events: none;
+  background:
+    linear-gradient(to bottom, #34383e 0 8px, transparent 8px 12px, #2b2f35 12px 22px, transparent 22px);
+}
+.st-cablerun {
+  position: absolute; left: 4%; right: 4%; height: 12px; border-radius: 6px;
+  background: linear-gradient(#26292f, #1b1e23);
+  cursor: pointer; transition: filter 0.3s;
+}
+.st-cablerun:hover { filter: drop-shadow(0 0 8px rgba(216, 151, 60, 0.5)) brightness(1.2); }
+.st-cablerun.damaged::before {
+  content: ""; position: absolute; left: 46%; top: -4px; width: 30px; height: 20px;
+  background: radial-gradient(circle, rgba(20, 16, 10, 0.9), transparent 70%);
+}
+.st-cablerun.damaged::after {
+  content: ""; position: absolute; left: 48%; top: 2px; width: 16px; height: 8px;
+  background: #d8b93c; clip-path: polygon(0 50%, 30% 0, 45% 50%, 70% 10%, 100% 60%, 60% 100%);
+  animation: dotBlink 2.2s infinite;
+}
+.st-cablerun.spliced::after { content: ""; position: absolute; left: 45%; top: -2px; width: 26px; height: 16px;
+  background: #57606b; border-radius: 3px; animation: none; clip-path: none; }
+.st-cablerun .runtag {
+  position: absolute; left: -30px; top: -5px; font-size: 0.62rem; letter-spacing: 0.2em;
+  color: #8a93a3; font-family: "SF Mono", Menlo, monospace;
+}
+
+/* blueprint table + coffee machine + breakroom props */
+.st-bptable {
+  position: absolute; width: 150px; height: 90px;
+  background: linear-gradient(#4a3b28, #33291a); border-radius: 4px;
+}
+.st-bptable::before { content: ""; position: absolute; inset: 12% 8%;
+  background: linear-gradient(150deg, #2a4a66, #1c3448); border-radius: 2px;
+  box-shadow: inset 0 0 0 2px rgba(200, 220, 240, 0.25); }
+.st-coffee {
+  position: absolute; width: 60px; height: 96px;
+  background: linear-gradient(150deg, #2e3742, #1d232c); border-radius: 6px;
+}
+.st-coffee::before { content: ""; position: absolute; left: 18%; right: 18%; top: 12%; height: 26%;
+  background: #10141a; border-radius: 3px; }
+.st-coffee::after { content: ""; position: absolute; left: 34%; bottom: 18%; width: 32%; height: 20%;
+  background: #0c0e12; border-radius: 2px; }
+
+/* blueprint viewer */
+.bp-sheet {
+  background: linear-gradient(150deg, #24455e, #16344a);
+  border-radius: 4px; padding: 20px 24px; margin: 10px 0;
+  font-family: "SF Mono", Menlo, monospace; font-size: 0.72rem;
+  color: #cfe2f0; letter-spacing: 0.12em; line-height: 2.2;
+  box-shadow: inset 0 0 0 2px rgba(200, 220, 240, 0.25);
+}
+.bp-sheet b { color: #ffd27a; font-weight: 500; }
+
+/* breaker reset panel */
+.ops-breakers { display: flex; justify-content: center; gap: 18px; margin: 16px 0; }
+.ops-breaker {
+  width: 66px; padding: 14px 0; text-align: center; cursor: pointer;
+  background: linear-gradient(#3a4148, #262c33);
+  border: 1px solid #454d57; border-radius: 8px;
+  font-family: "SF Mono", Menlo, monospace; color: var(--text-dim);
+  transition: all 0.2s;
+}
+.ops-breaker.set { border-color: #4fa86a; color: #a8e0b4; box-shadow: 0 0 12px rgba(80, 200, 120, 0.25); }
+.ops-breaker:active { transform: translateY(1px); }
