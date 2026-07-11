@@ -322,3 +322,8 @@ body.exit-calls #obj-door .door-frame::after {
   margin: 20px 0; animation: endLine 1.8s var(--ease) 1.2s both; }
 #recovered-card .rc-sub { font-family: Georgia, serif; font-style: italic; color: #9aa2ad;
   animation: endLine 2s var(--ease) 2.4s both; }
+
+/* ═══ V11 — dynamic memory events ═══ */
+.dme-sway { animation: sway 3.2s ease-in-out 3; }
+.dme-mirrored .frame-photo, .frame-photo.dme-mirrored { transform: scaleX(-1); }
+.dme-nudge { transition: transform 2.8s ease-in-out; }
