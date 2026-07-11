@@ -211,3 +211,84 @@ body.cb-mode {
 }
 #dev-panel p { font-size: 0.6rem; letter-spacing: 0.3em; color: #c96a52; margin-bottom: 4px; }
 #dev-panel .btn-small { text-align: left; font-size: 0.75rem; }
+
+/* ═══════════════════════════════════════════════
+   V10 — onboarding: cinematic opens, controls
+   strip, first-interaction cue, memory log
+   ═══════════════════════════════════════════════ */
+
+#onboard-open {
+  position: fixed; inset: 0; z-index: 250;
+  background: #06070a;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: opacity 2.4s ease;
+}
+#onboard-open.lifting { opacity: 0; pointer-events: none; }
+.ob-inner { text-align: center; max-width: 560px; padding: 0 24px; }
+.ob-title { font-size: 1.5rem; font-weight: 200; letter-spacing: 0.55em; color: var(--text);
+  animation: endLine 2s var(--ease) 0.4s both; }
+.ob-frag { font-size: 0.7rem; letter-spacing: 0.4em; color: var(--accent); margin-top: 18px;
+  animation: endLine 2s var(--ease) 1.6s both; }
+.ob-status { font-size: 0.62rem; letter-spacing: 0.3em; color: var(--text-dim); margin-top: 8px;
+  font-family: "SF Mono", Menlo, monospace;
+  animation: endLine 2s var(--ease) 2.6s both; }
+.ob-lines { font-family: Georgia, serif; font-style: italic; color: #cfc9bc;
+  line-height: 2.2; font-size: 1.02rem; margin-top: 36px;
+  animation: endLine 2.4s var(--ease) 3.8s both; }
+.ob-find { letter-spacing: 0.3em; font-size: 0.72rem; color: var(--accent); margin-top: 30px;
+  font-style: normal; font-family: "Avenir Next", "Segoe UI", sans-serif;
+  animation: endLine 2.4s var(--ease) 5.6s both; }
+
+/* controls strip: once, then never again uninvited */
+#controls-strip {
+  position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%);
+  z-index: 120; display: flex; gap: 26px;
+  background: rgba(12, 15, 20, 0.88); backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
+  padding: 14px 30px;
+  animation: endLine 1.6s var(--ease) both;
+  transition: opacity 1.8s ease;
+}
+#controls-strip.fading { opacity: 0; }
+.ctrl-item { text-align: center; }
+.ctrl-key {
+  display: inline-block; min-width: 34px; padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px;
+  font-family: "SF Mono", Menlo, monospace; font-size: 0.72rem; color: var(--text);
+  margin-bottom: 6px;
+}
+.ctrl-label { display: block; font-size: 0.58rem; letter-spacing: 0.22em; color: var(--text-dim); text-transform: uppercase; }
+
+/* first-interaction cue (all difficulties, until first inspection) */
+body.onboard-cue #obj-desk { animation: guidePulse 2.8s ease-in-out infinite; }
+
+/* memory log blocks */
+.memlog {
+  padding: 14px 22px 6px; margin-bottom: 4px;
+}
+.memlog h5 {
+  font-weight: 300; letter-spacing: 0.32em; font-size: 0.6rem;
+  color: var(--text-dim); margin: 10px 0 6px;
+}
+.memlog h5:first-child { color: var(--accent); }
+.memlog .ml-item { font-size: 0.78rem; color: var(--text); padding: 2px 0; letter-spacing: 0.04em; }
+.memlog .ml-item b { color: #4fa86a; font-weight: 500; margin-right: 8px; }
+.memlog .ml-q { font-family: Georgia, serif; font-style: italic; color: #c9b8a8; font-size: 0.82rem; padding: 3px 0; }
+.memlog-divider { border-bottom: 1px solid rgba(255, 255, 255, 0.07); margin: 12px 0 4px; }
+
+/* transition card into a memory */
+#mem-transition {
+  position: fixed; inset: 0; z-index: 240;
+  background: #05070a;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 1.6s ease;
+}
+#mem-transition.lifting { opacity: 0; pointer-events: none; }
+.mt-inner { text-align: center; font-family: "SF Mono", Menlo, monospace; }
+.mt-name { font-size: 0.85rem; letter-spacing: 0.45em; color: var(--text); margin-bottom: 22px;
+  font-family: "Avenir Next", "Segoe UI", sans-serif; font-weight: 200; }
+.mt-row { font-size: 0.62rem; letter-spacing: 0.24em; color: var(--text-dim); padding: 4px 0; }
+.mt-row b { color: var(--accent); font-weight: 500; }
+.mt-load { margin-top: 24px; font-size: 0.58rem; letter-spacing: 0.4em; color: var(--text-dim);
+  animation: blink 1.6s infinite; }
