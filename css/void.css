@@ -1,0 +1,161 @@
+/* ═══════════════════════════════════════════════
+   THE VOID — the hub between memories
+   Endless dark, floating fragments, soft light.
+   Evolves with every recovered memory
+   (#void.vd-stage-1 / .vd-stage-2 …).
+   ═══════════════════════════════════════════════ */
+
+#void {
+  position: fixed; inset: 0; z-index: 105;
+  background:
+    radial-gradient(ellipse at 50% 38%, #12151d 0%, #090b10 55%, #030407 100%);
+  overflow: hidden;
+  animation: fadeIn 2.2s ease;
+}
+#void.hidden { display: none; }
+#void.vd-stage-1 { background: radial-gradient(ellipse at 50% 38%, #151922 0%, #0a0d13 55%, #040509 100%); }
+#void.vd-stage-2 { background: radial-gradient(ellipse at 50% 38%, #191d27 0%, #0c0f16 55%, #05060b 100%); }
+
+/* breathing */
+#void::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 30%, rgba(232, 230, 225, 0.05), transparent 55%);
+  animation: breathe 11s ease-in-out infinite;
+}
+
+/* name, faint */
+.vd-name {
+  position: absolute; top: 7%; left: 50%; transform: translateX(-50%);
+  font-size: 0.72rem; letter-spacing: 0.7em; color: rgba(232, 230, 225, 0.28);
+  pointer-events: none;
+}
+
+/* ── floating architecture ── */
+.vd-slab {
+  position: absolute; pointer-events: none;
+  background: linear-gradient(160deg, #1d222c, #12151d);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(232, 230, 225, 0.10);
+  border-radius: 3px;
+  animation: vdDrift 46s ease-in-out infinite alternate;
+}
+.vd-slab.s2 { animation-duration: 61s; animation-delay: -18s; }
+.vd-slab.s3 { animation-duration: 53s; animation-delay: -32s; }
+@keyframes vdDrift {
+  0% { transform: translate(0, 0) rotate(var(--r, 2deg)); }
+  100% { transform: translate(14px, -22px) rotate(calc(var(--r, 2deg) * -1)); }
+}
+.vd-extra { opacity: 0; transition: opacity 4s; }
+#void.vd-stage-1 .vd-extra.e1 { opacity: 1; }
+#void.vd-stage-2 .vd-extra { opacity: 1; }
+
+/* light shafts + dust */
+.vd-shaft {
+  position: absolute; top: -5%; height: 70%; width: 160px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(232, 230, 225, 0.07), transparent 80%);
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  filter: blur(3px);
+  opacity: 0.5; transition: opacity 4s;
+}
+#void.vd-stage-1 .vd-shaft { opacity: 0.8; }
+#void.vd-stage-2 .vd-shaft { opacity: 1; }
+.vd-dust { position: absolute; inset: 0; pointer-events: none; }
+.vd-dust i {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%;
+  background: rgba(232, 230, 225, 0.22);
+  animation: mote 22s linear infinite;
+}
+
+/* ── pedestals ── */
+#vd-peds {
+  position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%);
+  display: flex; gap: 72px; align-items: flex-end;
+}
+.vd-ped { text-align: center; cursor: pointer; position: relative; transition: filter 0.4s var(--ease); }
+.vd-ped .plinth {
+  width: 92px; height: 120px; margin: 26px auto 0;
+  background: linear-gradient(160deg, #232833 0%, #151922 70%, #0c0f15 100%);
+  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+  box-shadow: 0 24px 40px rgba(0, 0, 0, 0.7);
+  position: relative;
+}
+.vd-ped .plinth::before { content: ""; position: absolute; left: 8%; right: 8%; top: 0; height: 8px;
+  background: rgba(232, 230, 225, 0.10); }
+.vd-ped .icon { height: 84px; display: flex; align-items: flex-end; justify-content: center;
+  animation: vdHover 6s ease-in-out infinite; }
+@keyframes vdHover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.vd-ped .ped-label {
+  margin-top: 14px; font-size: 0.56rem; letter-spacing: 0.34em;
+  color: rgba(232, 230, 225, 0.4); text-transform: uppercase;
+}
+.vd-ped .ped-state { display: block; margin-top: 5px; font-size: 0.5rem; letter-spacing: 0.24em; color: rgba(232, 230, 225, 0.25); }
+
+/* pedestal states */
+.vd-ped.lit .plinth { box-shadow: 0 24px 40px rgba(0, 0, 0, 0.7), 0 0 44px rgba(201, 168, 106, 0.16); }
+.vd-ped.lit .ped-label { color: #c9a86a; }
+.vd-ped.lit .ped-state { color: rgba(201, 168, 106, 0.55); }
+.vd-ped.avail .icon { animation: vdHover 6s ease-in-out infinite, guidePulse 4s ease-in-out infinite; }
+.vd-ped.avail .ped-label { color: var(--text); }
+.vd-ped.dormant { cursor: default; }
+.vd-ped.dormant .icon { opacity: 0.22; animation: none; filter: grayscale(1); }
+.vd-ped.dormant .plinth { opacity: 0.5; }
+.vd-ped:not(.dormant):hover { filter: brightness(1.25) drop-shadow(0 0 18px rgba(232, 230, 225, 0.18)); }
+
+/* pedestal icons (drawn from existing pieces) */
+.vdi-door { width: 34px; height: 58px; border-radius: 3px 3px 0 0;
+  background: linear-gradient(160deg, #3a4453, #232a35); position: relative; }
+.vdi-door::after { content: ""; position: absolute; right: 5px; top: 45%; width: 4px; height: 12px;
+  border-radius: 2px; background: #c9a86a; }
+.vdi-roundel { width: 52px; height: 52px; border-radius: 50%; border: 6px solid #b9553f;
+  background: #10141a; color: #f0f3f8; display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; font-weight: 200; position: relative; }
+.vdi-304 { width: 44px; height: 58px; border-radius: 3px;
+  background: linear-gradient(#e8e6e1, #cfccc4); color: #33322e;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; letter-spacing: 0.1em; font-family: "SF Mono", Menlo, monospace; }
+.vdi-chair { width: 34px; height: 52px; position: relative; }
+.vdi-chair::before { content: ""; position: absolute; left: 10%; top: 0; width: 5px; height: 62%; background: #8d8b84; }
+.vdi-chair::after { content: ""; position: absolute; left: 0; top: 48%; width: 88%; height: 6px; background: #a3a19a;
+  box-shadow: 3px 18px 0 -1px #6a6862, 24px 18px 0 -1px #6a6862; }
+
+/* ── exhibits: recovered objects, drifting home ── */
+.vd-exhibit { position: absolute; animation: vdHover 9s ease-in-out infinite; opacity: 0; transition: opacity 5s; }
+#void.vd-stage-1 .vd-exhibit.from-m01 { opacity: 1; }
+#void.vd-stage-2 .vd-exhibit.from-m02 { opacity: 1; }
+#void.vd-stage-2 .vd-exhibit.from-m01 { opacity: 1; }
+.vd-exhibit [title] { cursor: default; }
+
+.vdx-photo { width: 74px; height: 92px; background: linear-gradient(145deg, #3d4656, #29303c); padding: 8px; }
+.vdx-photo .ph {
+  width: 100%; height: 100%;
+  background:
+    radial-gradient(circle at 35% 38%, #b0a790 9px, transparent 10px),
+    radial-gradient(circle at 63% 40%, #a89f88 9px, transparent 10px),
+    linear-gradient(#cfc7b0 55%, #8d8570 55%);
+  filter: sepia(0.4) brightness(0.9);
+}
+.vdx-envelope { width: 78px; height: 48px; background: linear-gradient(150deg, #efe6d2, #d8cdb4);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5); position: relative; }
+.vdx-envelope::after { content: ""; position: absolute; left: 0; top: 0;
+  border-left: 39px solid transparent; border-right: 39px solid transparent; border-top: 22px solid #cabfa4; }
+.vdx-mug { width: 34px; height: 30px; background: linear-gradient(#e8e2d6, #c6bfae); border-radius: 3px 3px 9px 9px; position: relative; }
+.vdx-mug::after { content: ""; position: absolute; right: -10px; top: 6px; width: 10px; height: 13px;
+  border: 3px solid #cfc8b8; border-left: none; border-radius: 0 8px 8px 0; }
+
+/* platform light that flickers, once the station is recovered */
+.vd-platlight {
+  position: absolute; width: 120px; height: 200px; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0%, rgba(216, 151, 60, 0.16), transparent 70%);
+}
+#void.vd-stage-2 .vd-platlight { animation: lampFlick 9s steps(1) infinite; }
+
+/* corner controls: minimal */
+#vd-menu {
+  position: absolute; top: 22px; left: 22px; z-index: 20;
+  background: transparent; border: 1px solid rgba(232, 230, 225, 0.14);
+  color: rgba(232, 230, 225, 0.5); border-radius: 6px; padding: 6px 16px;
+  font-size: 0.62rem; letter-spacing: 0.24em; text-transform: uppercase; font-family: inherit;
+  transition: all 0.3s;
+}
+#vd-menu:hover { color: var(--text); border-color: rgba(232, 230, 225, 0.4); }
+/* whispers must be audible above the void */
+#toast { z-index: 260; }
