@@ -356,7 +356,7 @@ M2F.complete = function () {
   const ov = document.createElement("div");
   ov.id = "m2-complete";
   ov.innerHTML = `<div class="m2c-inner">
-    <p class="m2c-over">MEMORY 02 COMPLETE</p>
+    <p class="m2c-over">MEMORY FRAGMENT 02 — RECOVERED</p>
     <h2 class="m2c-title">PLATFORM 7</h2>
     <div class="m2c-stats">` +
     cells.map(([k, v]) => `<div class="stat-cell"><span class="stat-val">${v}</span><span class="stat-key">${k}</span></div>`).join("") +

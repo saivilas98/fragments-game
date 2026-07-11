@@ -182,7 +182,7 @@ M2_MISSIONS.splice(1, 2,
             : !M2.s.fuseIn
               ? "Main fuse — 400A — secure cage in Storage. The slot it belongs to is in the distribution panel, Generator Room, circled on your blueprint."
               : "Both generators turning, fuse seated. One red lever left on the distribution panel. You've earned it.",
-    complete: "MISSION COMPLETE — main power restored. The whole of Northgate takes one long electric breath." },
+    complete: "RECOVERED — main power. The whole of Northgate takes one long electric breath." },
   { id: "m3", name: "Restore station communications",
     objs: [
       { t: "Reach Signal Control", done: () => M2.s.visited.includes("control") },

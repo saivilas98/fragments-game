@@ -196,3 +196,96 @@ M2.toggleMap = function () {
   row.appendChild(btn);
   panel.appendChild(row);
 })();
+
+/* ═══════════════════════════════════════════════
+   V10b — objective, progression feedback,
+   completion state, exit flow, memory guide
+   ═══════════════════════════════════════════════ */
+
+/* richer premise in the opening card */
+(() => {
+  const _open = Onboard.openCard.bind(Onboard);
+  Onboard.openCard = function () {
+    _open();
+    const lines = document.querySelector("#onboard-open .ob-lines");
+    if (lines) lines.innerHTML =
+      "Some memories fade.<br>Some refuse to disappear.<br><br>" +
+      "Every memory holds pieces, waiting to be recovered.<br>Look closely. Nothing here is accidental.";
+    // the in-world objective, once the room is visible
+    setTimeout(() => {
+      if (state && !state.escaped) toast("This memory feels incomplete. Recover what remains.", 5600, true);
+    }, 13500);
+  };
+})();
+
+/* PART 3 — the memory stabilizes as it's recovered (memory 01) */
+const OB_MILESTONES = {
+  3: "The memory grows clearer.",
+  6: "This place remembers. It is remembering more of itself around you.",
+  9: "Something has changed — the air, maybe. The fragment is nearly whole.",
+};
+Events.on("puzzleSolved", ({ solved }) => {
+  if (!state || state.escaped) return;
+  if (!state.obMilestones) state.obMilestones = [];
+  // PART 4 + 5 — completion state: everything recovered but the leaving
+  if (solved === PROGRESS_FLAGS.length - 1) {
+    if (!state.obMilestones.includes("done")) {
+      state.obMilestones.push("done");
+      save();
+      setTimeout(() => {
+        toast("This memory has given all it can. Nothing else here calls to you — except, faintly, the light under the front door.", 6800, true);
+        Sound.tone(392, 390, 2.2, "sine", 0.05);
+      }, 2600);
+    }
+    document.body.classList.add("exit-calls");
+    $("door-caption").textContent = "Light presses through the seams of the door now, warm and patient. The lock is waiting for the ornate key.";
+    const lock = $("door-lock");
+    if (lock) lock.title = "Step forward";
+    return;
+  }
+  if (OB_MILESTONES[solved] && !state.obMilestones.includes(solved)) {
+    state.obMilestones.push(solved);
+    save();
+    setTimeout(() => toast(OB_MILESTONES[solved], 4600, true), 2200);
+  }
+});
+
+/* PART 6 — the recovered card, between the door and the white room */
+Events.on("puzzleSolved", ({ solved, total }) => {
+  if (solved !== total || !state || !state.escaped) return;
+  document.body.classList.remove("exit-calls");
+  setTimeout(() => {
+    const card = document.createElement("div");
+    card.id = "recovered-card";
+    card.innerHTML = `<div style="text-align:center">
+      <p class="rc-frag">MEMORY FRAGMENT 01</p>
+      <p class="rc-word">RECOVERED</p>
+      <p class="rc-sub">Some questions remain.</p>
+    </div>`;
+    document.body.appendChild(card);
+    setTimeout(() => {
+      card.classList.add("lifting");
+      setTimeout(() => card.remove(), 2400);
+    }, 5200);
+  }, 2300);
+});
+
+/* PART 7 — the memory guide */
+Fragments.SCREENS.push("title-guide");
+$("menu-guide").addEventListener("click", () => {
+  Sound.ensure(); Sound.click();
+  Fragments.showScreen("title-guide");
+});
+
+/* restore the exit cue for continued saves already at the threshold */
+(() => {
+  const _bg2 = beginGame;
+  beginGame = function () {
+    _bg2();
+    if (state && PROGRESS_FLAGS.filter((f) => state[f]).length === PROGRESS_FLAGS.length - 1) {
+      document.body.classList.add("exit-calls");
+    } else {
+      document.body.classList.remove("exit-calls");
+    }
+  };
+})();

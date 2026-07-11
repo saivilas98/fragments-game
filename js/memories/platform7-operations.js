@@ -47,7 +47,7 @@ M2O.init();
           : !M2.s.ops.pa
             ? "PA repair checklist, last item: 'schedule feed follows routing. Announcements auto-play at service times.' Stand the clock inside the 20:04 window and let it speak."
             : "Engineer's notebook, final page: 'after any full restart — RUN THE SELF-TEST. Console, Signal Control. Verify everything. Trust nothing.'";
-  m3.complete = "MISSION COMPLETE — station operations verified. Northgate is, by every measure it owns, a working station again.";
+  m3.complete = "RECOVERED — station operations verified. Northgate is, by every measure it owns, a working station again.";
 })();
 
 /* status board gains the boards row */

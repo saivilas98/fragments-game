@@ -51,7 +51,7 @@ const M2_MISSIONS = [
       : !M2M.has("mkey")
         ? "Lost the M-7 key again? Check by the WAY OUT signs — I always leave it near the bin at the entrance. Don't tell facilities."
         : "Backup breaker's in the emergency cabinet, Waiting Hall, by the pillar. M-7 key opens it. One lever. Even you can't miss it.",
-    complete: "MISSION COMPLETE — the station has emergency light. And across the concourse, a sign you never saw flickers on: STATION OPERATIONS." },
+    complete: "RECOVERED — the station has emergency light. And across the concourse, a sign you never saw flickers on: STATION OPERATIONS." },
   { id: "m2", name: "Restore main power",
     objs: [
       { t: "Reach Platform 7", done: () => M2.s.visited.includes("p7") },
@@ -95,7 +95,7 @@ M2M.check = function () {
     if (done && done.complete) {
       Sound.fanfare();
       setTimeout(() => M2.caption(done.complete), 800);
-      if (next) setTimeout(() => M2.caption(`NEW MISSION — ${next.name}.`), 7200);
+      if (next) setTimeout(() => M2.caption(`STILL UNRECOVERED — ${next.name}.`), 7200);
     }
   }
 };
@@ -265,12 +265,12 @@ M2.toggleMap = function () {
   const wrap = document.createElement("div");
   const cur = M2M.current();
   wrap.innerHTML =
-    `<p class="m2-mission-head">MISSION CONTROL</p>` +
+    `<p class="m2-mission-head">RECOVERY</p>` +
     (cur
       ? `<p class="m2-mission-name">${cur.name}</p>` +
         cur.objs.map((o) => `<div class="m2-obj${o.done() ? " done" : ""}">
           <span class="box">${o.done() ? "[x]" : "[ ]"}</span>${o.t}</div>`).join("")
-      : `<p class="m2-mission-name">All missions complete.</p>`) +
+      : `<p class="m2-mission-name">This memory has given all it can.</p>`) +
     `<div class="m2-mission-divider"></div>
      <p class="m2-mission-head" style="color:#d8973c">STATION STATUS</p>` +
     M2M.statusRows() +

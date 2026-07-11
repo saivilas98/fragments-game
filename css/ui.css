@@ -292,3 +292,33 @@ body.onboard-cue #obj-desk { animation: guidePulse 2.8s ease-in-out infinite; }
 .mt-row b { color: var(--accent); font-weight: 500; }
 .mt-load { margin-top: 24px; font-size: 0.58rem; letter-spacing: 0.4em; color: var(--text-dim);
   animation: blink 1.6s infinite; }
+
+/* ═══ V10b — completion cues, exit flow, memory guide ═══ */
+.guide-body p { margin-bottom: 20px; }
+.guide-phones { letter-spacing: 0.12em; font-size: 0.78rem !important; color: var(--accent) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 18px; }
+
+/* the door calls: light under it, a slow warm pulse */
+body.exit-calls #obj-door .door-frame {
+  animation: guidePulse 3.4s ease-in-out infinite;
+}
+body.exit-calls #obj-door .door-frame::after {
+  content: ""; position: absolute; left: 8%; right: 8%; bottom: -6px; height: 16px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 240, 205, 0.55), transparent 70%);
+  filter: blur(3px);
+}
+
+/* fragment-recovered card (between the door and the white room) */
+#recovered-card {
+  position: fixed; inset: 0; z-index: 245;
+  background: #05070a;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 2.2s ease;
+}
+#recovered-card.lifting { opacity: 0; pointer-events: none; }
+#recovered-card .rc-frag { font-size: 0.72rem; letter-spacing: 0.42em; color: var(--text-dim);
+  animation: endLine 1.6s var(--ease) 0.3s both; }
+#recovered-card .rc-word { font-size: 1.5rem; font-weight: 200; letter-spacing: 0.5em; color: var(--accent);
+  margin: 20px 0; animation: endLine 1.8s var(--ease) 1.2s both; }
+#recovered-card .rc-sub { font-family: Georgia, serif; font-style: italic; color: #9aa2ad;
+  animation: endLine 2s var(--ease) 2.4s both; }

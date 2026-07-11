@@ -38,7 +38,7 @@ M2C.init();
           : !M2.s.journalRead
             ? "The conductor kept a journal. Red cover, desk drawer, the office. Logs outlast the people who keep them — that's the whole point of logs."
             : "Traction latches on shore supply — after 21:00, says the tunnel console. Set the clock, throw the breakers, give the platform its train back.",
-      complete: "MISSION COMPLETE — Platform 7 stands ready: signals green, boards live, one service inbound." },
+      complete: "RECOVERED — Platform 7 stands ready: signals green, boards live, one service inbound." },
     { id: "m5", name: "Board the Last Train",
       objs: [
         { t: "Hear it", done: () => M2.s.trainHeard },
