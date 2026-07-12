@@ -13,7 +13,7 @@ function behavior() {
 }
 
 /* ── Cross-playthrough history ── */
-const HISTORY_KEY = "apartment_history_v1";
+const HISTORY_KEY = "fragments_history_v1";
 const History = Object.assign(
   { plays: 0, docs: [], lastClockCode: null, lastProfile: null, secretSeen: false, loopFound: false, bestDocs: 0 },
   loadJSON(HISTORY_KEY, {})

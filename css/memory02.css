@@ -20,7 +20,14 @@
   padding: 14px 24px;
   background: linear-gradient(to bottom, rgba(8, 10, 14, 0.92), transparent);
 }
-#m2-area { letter-spacing: 0.35em; font-size: 0.75rem; color: var(--text-dim); }
+#m2-area { letter-spacing: 0.35em; font-size: 0.75rem; color: var(--text-dim); white-space: nowrap; }
+@media (max-width: 480px) {
+  /* the longest area name ("STATION MASTER'S OFFICE") wraps to two lines
+     at the full letter-spacing on a phone-width HUD — same fix as the
+     title wordmark: shrink the spacing specifically for narrow viewports
+     rather than relying on font-size alone. */
+  #m2-area { letter-spacing: 0.12em; font-size: 0.62rem; }
+}
 #m2-hud .hud-right { display: flex; gap: 10px; align-items: center; }
 #m2-tokens { font-size: 0.7rem; letter-spacing: 0.2em; color: var(--text-dim); margin-right: 8px; }
 #m2-tokens b { color: var(--amber); }

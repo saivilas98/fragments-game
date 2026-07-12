@@ -70,6 +70,27 @@
   position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%);
   display: flex; gap: 72px; align-items: flex-end;
 }
+/* the 4-pedestal row is a fixed 584px wide — confirmed on real mobile
+   testing that it overflows any viewport narrower than that, with the
+   first pedestal (The Apartment, the only one a new player can reach)
+   pushed entirely off-screen and no way to scroll to it, since #void's
+   body has overflow:hidden. Below that width, trade the centered/fixed
+   layout for an edge-to-edge horizontal scroller — same row, same
+   pedestals, just swipeable. Default scroll position is already 0 (the
+   leftmost pedestal, i.e. Memory 01), so a new player sees it first
+   without needing to know to scroll. */
+@media (max-width: 620px) {
+  #vd-peds {
+    left: 0; right: 0; bottom: 14%; transform: none;
+    justify-content: flex-start;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    padding: 0 28px;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  #vd-peds::-webkit-scrollbar { display: none; }
+  .vd-ped { flex-shrink: 0; scroll-snap-align: center; }
+}
 .vd-ped { text-align: center; cursor: pointer; position: relative; transition: filter 0.4s var(--ease); }
 .vd-ped .plinth {
   width: 92px; height: 120px; margin: 26px auto 0;

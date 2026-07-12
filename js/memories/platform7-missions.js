@@ -96,6 +96,22 @@ M2M.check = function () {
       Sound.fanfare();
       setTimeout(() => M2.caption(done.complete), 800);
       if (next) setTimeout(() => M2.caption(`STILL UNRECOVERED — ${next.name}.`), 7200);
+      // the generator-restoration wing (mission 2, after this sprint's
+      // "Restore main power" splice) is a real jump in scope from mission
+      // 1 — found during a full playtest. Not a UI tutorial popup (breaks
+      // the game's own onboarding philosophy: teach through in-fiction
+      // observation, never quest markers); framed instead as one more
+      // found note in the maintenance worker's voice the Hint system
+      // already established, so it reads as world detail, not a system
+      // message.
+      if (done.id === "m1") {
+        setTimeout(() => M2.caption(
+          "Taped under the sign, in the same hand as the other notes: " +
+          "“Emergency light is the easy part. Main power's a longer job — " +
+          "blueprint, both generators, the fuse cage. Take it in pieces.” " +
+          "— M., maintenance"
+        ), 13000);
+      }
     }
   }
 };

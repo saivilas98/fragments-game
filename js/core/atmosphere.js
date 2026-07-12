@@ -5,7 +5,7 @@
    ═══════════════════════════════════════════════ */
 
 /* ── Audio preferences (persisted) ── */
-const PREFS_KEY = "apartment_audio_v1";
+const PREFS_KEY = "fragments_audio_v1";
 const Prefs = Object.assign(
   { amb: 0.8, sfx: 0.8, ambMute: false, sfxMute: false },
   loadJSON(PREFS_KEY, {})

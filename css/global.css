@@ -18,6 +18,33 @@
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* ═══════════════════════════════════════════════
+   Z-INDEX SCALE (documented, not yet enforced)
+   38+ distinct z-index values had accumulated across five stylesheets
+   with no shared convention — directly caused a real bug once (the
+   Settings panel's z-index was never checked against the title screen's,
+   because nothing had ever needed it to be, until the panel became
+   reachable from there too). This is a reference for where new UI
+   should slot in, based on the tiers that already exist in practice.
+   Existing values are NOT being renumbered to match — that would touch
+   every file for no player-visible benefit and risks new regressions
+   for its own sake. Follow this for anything NEW; leave old values alone
+   unless you're touching that element for another reason anyway.
+
+     0 – 40    in-scene decoration & HUD chrome (dust, fx layers, #hud,
+                nav arrows) — everything inside one memory's own view
+     90 – 120  screen/hub root containers (#m2, #void, #title-screen)
+                and their small corner utility panels (Settings, Controls,
+                Field Kit/Hint popups) — one memory or hub "layer"
+     150 – 210 full-screen overlays and modals (zoom-layer, note reader,
+                credits, memory-complete screens) — block interaction
+                with whatever's under them
+     240 – 260 cross-cutting overlays that must sit above everything else
+                a memory can show (the Archive, toast notifications)
+     300+      dev-only tooling (#dev-panel) — always wins, never shipped
+                content should need to out-rank it
+   ═══════════════════════════════════════════════ */
+
 /* Keyboard focus — one rule for every focusable element in the game,
    native (button/input) or JS-activated (.hotspot, inv-slot, vd-ped, etc). */
 :focus { outline: none; }
@@ -120,6 +147,30 @@ button { font-family: inherit; cursor: pointer; }
   transition: all 0.25s;
 }
 .hud-btn:hover { color: var(--accent); border-color: var(--accent-soft); }
+
+/* Narrow-viewport HUD overflow: confirmed on real mobile testing that
+   Memory 01's 5 HUD buttons (762px) and Memory 02's 4 (499px) both
+   overflow a 390px-wide bar, pushing everything past the first one or
+   two off-screen and unreachable. .hud-secondary wraps the buttons that
+   collapse into a "More" dropdown on narrow viewports; display:contents
+   makes it invisible to layout on wide viewports, so nothing changes
+   there. Shared here (not per-memory) since both HUDs use the same
+   .hud-right/.hud-btn base and both need the identical fix. */
+.hud-secondary { display: contents; }
+.hud-more-btn { display: none; }
+@media (max-width: 480px) {
+  .hud-right { position: relative; }
+  .hud-secondary { display: none; }
+  .hud-more-btn { display: inline-block; }
+  .hud-right.more-open .hud-secondary {
+    display: flex; flex-direction: column; align-items: stretch;
+    position: absolute; top: 36px; right: 0; z-index: 200;
+    background: var(--panel); border: 1px solid var(--panel-edge);
+    border-radius: 10px; padding: 8px; gap: 6px; min-width: 140px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    animation: toastIn 0.2s var(--ease);
+  }
+}
 
 /* ═══════════ VIEWPORT & WALLS ═══════════ */
 #viewport { position: absolute; inset: 0; perspective: 1200px; overflow: hidden; }

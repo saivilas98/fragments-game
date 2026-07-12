@@ -29,16 +29,45 @@ const Events = {
 const $ = (id) => document.getElementById(id);
 const show = (el) => el.classList.remove("hidden");
 const hide = (el) => el.classList.add("hidden");
-const SAVE_KEY = "apartment_save_v2";
-// Save slots: slot 1 uses the legacy key so pre-slot saves keep working.
+
+/* One-time localStorage key migration: pre-Fragments-rename keys were
+   named "apartment_*"; everything since has used "fragments_*". Copies
+   each old key's value to its new name (only if the new name isn't
+   already occupied, so it never overwrites a newer save) and leaves the
+   old key in place rather than deleting it — a returning player's data
+   is never at risk even if this runs twice or something reads an old
+   key elsewhere unexpectedly. Must run before anything below reads its
+   own key for the first time — this file loads first, and every other
+   file's own *_KEY constant is one of the "new" names on the right.
+   Save-slot variants (only SAVE_KEY has these) are migrated too. */
+(function migrateApartmentKeys() {
+  const pairs = [
+    ["apartment_audio_v1", "fragments_audio_v1"],
+    ["apartment_history_v1", "fragments_history_v1"],
+    ["apartment_achievements_v2", "fragments_achievements_v2"],
+    ["apartment_best_v2", "fragments_best_v2"],
+    ["apartment_save_v2", "fragments_m01_v2"],
+    ["apartment_save_v2_s2", "fragments_m01_v2_s2"],
+    ["apartment_save_v2_s3", "fragments_m01_v2_s3"],
+  ];
+  pairs.forEach(([oldKey, newKey]) => {
+    const oldVal = localStorage.getItem(oldKey);
+    if (oldVal !== null && localStorage.getItem(newKey) === null) {
+      localStorage.setItem(newKey, oldVal);
+    }
+  });
+})();
+
+const SAVE_KEY = "fragments_m01_v2";
+// Save slots: slot 1 uses the base key so pre-slot saves keep working.
 let activeSlot = parseInt(localStorage.getItem("fragments_slot") || "1", 10) || 1;
 const saveKey = () => (activeSlot === 1 ? SAVE_KEY : SAVE_KEY + "_s" + activeSlot);
 function setSlot(n) {
   activeSlot = n;
   localStorage.setItem("fragments_slot", String(n));
 }
-const ACH_KEY = "apartment_achievements_v2";
-const BEST_KEY = "apartment_best_v2";
+const ACH_KEY = "fragments_achievements_v2";
+const BEST_KEY = "fragments_best_v2";
 
 /* ───────── Sound (WebAudio, no files) ───────── */
 const Sound = {
@@ -411,6 +440,27 @@ function showWall(idx, dir) {
 }
 $("nav-left").addEventListener("click", () => showWall((state.wall + 3) % 4, -1));
 $("nav-right").addEventListener("click", () => showWall((state.wall + 1) % 4, 1));
+
+/* ───────── HUD overflow ("More" dropdown) ─────────
+   Narrow-viewport fix: Memory 01's and Memory 02's HUDs both overflow a
+   phone-width bar (confirmed on real mobile testing), so their less-
+   critical buttons live in a .hud-secondary wrapper that CSS collapses
+   into a dropdown under a "More" button below 480px. One delegated
+   listener handles both — Memory 02's HUD doesn't exist until M2.build()
+   runs, so anything queried up front would miss it; delegation doesn't
+   care when the button was created. */
+document.addEventListener("click", (e) => {
+  const moreBtn = e.target.closest(".hud-more-btn");
+  if (moreBtn) {
+    e.stopPropagation();
+    const hr = moreBtn.closest(".hud-right");
+    if (hr) hr.classList.toggle("more-open");
+    return;
+  }
+  document.querySelectorAll(".hud-right.more-open").forEach((hr) => {
+    if (!hr.contains(e.target)) hr.classList.remove("more-open");
+  });
+});
 
 /* ───────── Keyboard shortcuts ───────── */
 document.addEventListener("keydown", (e) => {

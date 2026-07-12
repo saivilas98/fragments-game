@@ -355,8 +355,11 @@ M2.build = function () {
       <span id="m2-area">STATION</span>
       <div class="hud-right">
         <span id="m2-tokens"></span>
-        <button id="m2-map-btn" class="hud-btn">Map</button>
-        <button id="m2-exit-btn" class="hud-btn">Leave Memory</button>
+        <button class="hud-btn hud-more-btn" title="More">&#8942;</button>
+        <div class="hud-secondary">
+          <button id="m2-map-btn" class="hud-btn">Map</button>
+          <button id="m2-exit-btn" class="hud-btn">Leave Memory</button>
+        </div>
       </div>
     </div>
     <div id="m2-stage"></div>

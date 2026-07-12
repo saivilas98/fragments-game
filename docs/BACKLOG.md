@@ -21,7 +21,7 @@ deleting it, so the history stays visible.
   gets built. Should not be resolved as a side effect of an unrelated sprint.
 
 ### Bugs, not yet scheduled
-*(none open right now — the five that were here are resolved, see below)*
+*(none open right now)*
 
 ### Technical debt
 - **`M2.render` is reassigned 9 times across 9 files** (and several other
@@ -42,28 +42,9 @@ deleting it, so the history stays visible.
   same hook-registry fix.
 
 ### Content / pacing (found during a full playtest, 2026-07-12)
-- **The generator-restoration wing (Memory 02, mission 2) is a large
-  complexity step up with no in-fiction warning.** Getting from "emergency
-  lighting on" to "main power restored" requires: finding a blueprint,
-  gloves and a cable cutter to splice a damaged run, a hand-crank for a
-  second generator, a fuse from a secure cage, and resetting breakers in a
-  blueprint-specified order — on top of the *separate* signal/ticket/PA
-  chain that follows it. The in-game Hint button makes each individual step
-  solvable (verified: hint text matched actual object placement every
-  time), but there's no moment that tells the player "this chapter asks
-  more of you than the last one did," so the jump in scope can land as
-  sudden rather than intentional. Not a bug — a pacing/onboarding question.
 - **Memory 02's opening cinematic replayed on every fresh page load**
   (closing/reopening the tab, not just leaving via the Void mid-session) —
   found and fixed this sprint, see Resolved.
-- **No z-index scale.** 38+ distinct values across five stylesheets, ad hoc.
-  Directly caused one of the two bugs in this sprint (the Settings panel's
-  z-index was never audited against the title screen's, because it never
-  needed to be until the panel became reachable from there). Worth a
-  documented scale before it causes a third incident.
-- **`apartment_*` vs `fragments_*` localStorage key naming** — two eras
-  visible in the keys themselves, pre- and post-rename. Needs a migration
-  path for existing saves if unified.
 - **No automated test coverage.** Would have caught the New Game routing
   bug and the Settings nesting bug automatically; this sprint's own
   verification had to be hand-written per fix.
@@ -86,18 +67,111 @@ deleting it, so the history stays visible.
   ("Room 304") doesn't exist yet to receive them.
 
 ### Housekeeping
-- Everything through "Memory 02 keyboard navigation" (in Resolved below)
-  has been committed and deployed to production. **Memory 02 inventory
-  icons + mobile overflow fix** (top of Resolved, most recent) is the
-  only item still holding uncommitted, per standing instruction. Note:
-  the "generator wing has no in-fiction warning" content item and the
-  rest of Memory 02's open backlog remain deliberately untouched — recent
-  M2 sprints were scoped narrowly per instruction (keyboard access, then
-  inventory icons) rather than a general pass.
+- Everything through "Memory 02 inventory icons + mobile overflow fix"
+  has been committed and deployed to production. **Memory 02
+  generator-wing pacing note**, **the mobile playability fix**, and
+  **the backlog cleanup pass** (HUD wrap, z-index scale, key migration —
+  all in Resolved, most recent first) are still holding uncommitted,
+  per standing instruction.
 
 ---
 
 ## Resolved
+
+- **Three standing technical-debt items closed in one pass** (the
+  player asked to clear the backlog; these three were the ones safely
+  actionable without a product/architecture decision):
+  1. **Memory 02's HUD area label wrapped to two lines on narrow
+     viewports** ("STATION ENTRANCE" → two lines). Same fix as the title
+     wordmark and the Void pedestal row before it: letter-spacing doesn't
+     shrink with viewport width the way font-size does, so it needs its
+     own narrow-viewport step-down. Added one for `#m2-area` below 480px.
+  2. **No documented z-index scale** — 38+ ad hoc values across five
+     stylesheets, which directly caused a real bug earlier (the Settings
+     panel's z-index was never checked against the title screen's,
+     because nothing had ever needed it to be). Added a documented scale
+     as a comment block in `css/global.css`, describing the tiers that
+     already exist in practice (in-scene chrome, screen/hub roots +
+     corner panels, full overlays, cross-cutting overlays, dev tooling).
+     Deliberately did **not** renumber any of the 38+ existing values to
+     match — that would touch every stylesheet for no player-visible
+     benefit and risk new regressions for its own sake. This is a
+     reference for where *new* UI should slot in.
+  3. **`apartment_*` vs `fragments_*` localStorage key naming** — two
+     eras of the same 5 keys, needing "a migration path for existing
+     saves if unified" per the original backlog note. All 5 usages
+     already went through named constants (`SAVE_KEY`, `PREFS_KEY`,
+     `HISTORY_KEY`, `ACH_KEY`, `BEST_KEY`), never inline string literals,
+     which made this safe: renamed each constant's string value to the
+     `fragments_*` convention (`fragments_m01_v2` mirrors the existing
+     `fragments_m02_v1` naming), and added a one-time boot migration
+     (`js/core/engine.js`, runs before anything reads its own key for the
+     first time) that copies each old key's value to its new name —
+     including the two save-slot variants — without deleting the
+     originals, so a returning player's data is never at risk even if
+     the migration runs twice. Verified by seeding realistic old-style
+     data (audio prefs, history, achievements, best times, an in-progress
+     save with `version: 2`) before load and confirming: all 5 migrate
+     correctly, the *running app* actually reads the migrated values
+     (not just that the keys exist — checked `Prefs`, `History`, and
+     `loadSave()` directly), old keys are left untouched, a second reload
+     doesn't reclobber anything, and a completely fresh player never gets
+     any `apartment_*` keys written at all. Zero console errors across a
+     full Memory 01 boot-and-reload smoke test afterward.
+  *(Sprint: backlog cleanup — HUD wrap, z-index scale, key migration.
+  Not yet committed.)*
+
+- **The game was very likely unplayable on a phone from a blank save.**
+  Found via a real mobile-viewport audit (390×844, touch input), not
+  speculation. Two compounding, confirmed problems: (1) the Void's 4
+  pedestals sit in a fixed 584px-wide centered row — on any viewport
+  narrower than that, pedestal 1 (**The Apartment**, the only memory a
+  new player can reach) rendered entirely off-screen, with no scroll or
+  swipe able to reach it (`body` has `overflow: hidden`); (2) since
+  New Game, Continue, and Memory Select *all* route through the Void
+  (`void.js`), there was no alternate path around it. Separately, both
+  memories' HUDs overflowed a phone-width bar — Memory 01's 5 buttons
+  (762px) left only "Hint" reachable, Memory 02's 4 (499px) left only
+  "Field Kit" and "Hint" reachable — meaning even after starting a
+  memory, Settings/Restart/Controls/Leave Memory (M01) and Map/Leave
+  Memory (M02) were all unreachable by tap.
+
+  Fixed both. The Void's pedestal row becomes an edge-to-edge horizontal
+  scroller with scroll-snap below 620px (`css/void.css`) — same row, same
+  pedestals, just swipeable, and its default scroll position already
+  shows pedestal 1 first, so a new player sees Memory 01 without needing
+  to know to scroll. Both HUDs' non-critical buttons now live in a
+  `.hud-secondary` wrapper that collapses into a "More" dropdown below
+  480px (`css/global.css` + one delegated click listener in `engine.js`,
+  shared across both memories rather than duplicated) — `display:
+  contents` makes the wrapper invisible to desktop layout, so nothing
+  changes there. Verified: pedestal 1 is tappable and actually launches
+  Memory 01; every previously-unreachable HUD button is now reachable
+  through its dropdown and functions correctly (confirmed Leave Memory
+  specifically, since it's the way back out of a memory); desktop at
+  1440px is pixel-identical to before (More button hidden, all buttons
+  inline, Void row still centered/fixed). Zero console errors.
+  *(Sprint: mobile playability fix. Not yet committed.)*
+
+- **The generator-restoration wing (Memory 02, mission 2) was a large
+  complexity step up with no in-fiction warning.** Getting from "emergency
+  lighting on" to "main power restored" needs a blueprint, gloves and a
+  cable cutter to splice a damaged cable run, a hand-crank for a second
+  generator, a fuse from a secure cage, and resetting breakers in a
+  blueprint-specified order — before the *separate* signal/ticket/PA
+  chain that follows it. Added one caption, timed to land right after the
+  existing mission-transition beats (`M2M.check()` in
+  `platform7-missions.js`, fires once, gated on `done.id === "m1"` so it
+  never repeats or fires for other transitions): framed as one more found
+  note in the maintenance worker's voice the Hint system already
+  established ("— M., maintenance"), not a UI tutorial popup — keeps the
+  game's own onboarding philosophy (teach through in-fiction observation,
+  never quest markers) intact while still giving the player a heads-up
+  that this one runs deeper. Verified the exact fire timing and text via
+  an instrumented caption log, since the lever's own 4-second pre-delay
+  before `M2M.check()` runs meant my first pass at testing this looked
+  like a failure before I accounted for it. Zero console errors.
+  *(Sprint: Memory 02 generator-wing pacing note. Not yet committed.)*
 
 - **Memory 02's carried items all looked identical in the inventory bar.**
   Reported directly by the player. Root cause: the generator-wing tools
