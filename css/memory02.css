@@ -1289,6 +1289,50 @@
   background: repeating-linear-gradient(90deg, #d8d2c2 0 11px, #c2bcac 11px 12px); border-radius: 2px;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); transform: rotate(5deg); }
 
+/* The generator wing hands out several more tools — each one previously
+   reused st-mkey or st-fmap (a "key" or "map" silhouette) regardless of
+   what it actually was, so carried items were indistinguishable in the
+   inventory bar. One distinct shape per item from here down. */
+.st-iflash { position: absolute; width: 58px; height: 18px; border-radius: 5px;
+  background: linear-gradient(90deg, #e8c440 0 25%, #2a3138 25% 82%, #4a525c 82%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4); transform: rotate(-8deg); }
+.st-iflash::after { content: ""; position: absolute; left: -8px; top: 3px; width: 10px; height: 12px;
+  background: rgba(240, 232, 205, 0.55); border-radius: 2px; filter: blur(1.5px); }
+.st-blueprint { position: absolute; width: 38px; height: 28px; border-radius: 2px;
+  background: linear-gradient(#2c4f7c, #1c3a5e);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 7px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); transform: rotate(-4deg); }
+.st-cutter { position: absolute; width: 50px; height: 12px; border-radius: 3px;
+  background: linear-gradient(90deg, #c23b3b 0 55%, #9aa1ab 55% 100%);
+  transform: rotate(-20deg); }
+.st-cutter::after { content: ""; position: absolute; right: -3px; top: -2px;
+  width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 9px;
+  border-color: transparent transparent transparent #7a828c; }
+.st-gloves { position: absolute; width: 42px; height: 26px; }
+.st-gloves::before, .st-gloves::after {
+  content: ""; position: absolute; top: 0; width: 19px; height: 26px;
+  background: linear-gradient(160deg, #d8c840, #a89a2c);
+  border-radius: 9px 9px 5px 5px; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+.st-gloves::before { left: 0; transform: rotate(-10deg); }
+.st-gloves::after { right: 0; transform: rotate(10deg); }
+.st-crank { position: absolute; width: 36px; height: 30px; }
+.st-crank::before { content: ""; position: absolute; left: 0; top: 12px; width: 30px; height: 6px;
+  background: linear-gradient(#9aa1ab, #5a6069); border-radius: 3px; transform: rotate(-18deg); }
+.st-crank::after { content: ""; position: absolute; right: 0; bottom: 0; width: 13px; height: 13px;
+  background: radial-gradient(circle at 35% 35%, #6a7178, #333840); border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4); }
+.st-fuse { position: absolute; width: 40px; height: 15px; border-radius: 7px;
+  background: linear-gradient(#e8c468, #b8923c); }
+.st-fuse::before, .st-fuse::after {
+  content: ""; position: absolute; top: 0; width: 8px; height: 100%;
+  background: linear-gradient(#9aa1ab, #5a6069);
+}
+.st-fuse::before { left: 0; border-radius: 7px 0 0 7px; }
+.st-fuse::after { right: 0; border-radius: 0 7px 7px 0; }
+
 /* emergency cabinet (waiting hall) */
 .st-emcab { position: absolute; width: 74px; height: 110px;
   background: linear-gradient(150deg, #57432a, #3a2c1a); border-radius: 5px;
@@ -1616,12 +1660,26 @@
   background: linear-gradient(to top, rgba(9, 11, 16, 0.95), rgba(9, 11, 16, 0.7));
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
-#m2-inv-slots { display: flex; gap: 10px; }
+/* the row can hold more items than a narrow viewport is wide (confirmed:
+   9 items ≈ 680px, well past a 390px phone) — scroll instead of silently
+   clipping items past the edge unreachable. flex-shrink:0 on the slots
+   keeps each one at its full 64px rather than getting squashed. */
+#m2-inv-slots {
+  display: flex; gap: 10px;
+  overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
+}
+#m2-inv-slots::-webkit-scrollbar { display: none; }
+#m2-inv-slots .inv-slot { flex-shrink: 0; }
 /* the station-kit icons (st-flash/st-mkey/st-fmap) are drawn for in-scene
    placement at 36-46px wide with position:absolute — scale + recenter them
    for the 64px slot, same approach Memory 01 takes for its own item icons */
 #m2-inv-slots .inv-slot > div {
   position: static !important; transform: scale(0.85);
+}
+@media (max-width: 480px) {
+  /* the label + full padding eat into an already-tight row on phones */
+  #m2-inventory { padding: 10px 12px; gap: 10px; }
+  .inv-label { display: none; }
 }
 /* the inventory bar sits directly under the view dots' usual spot — lift
    them clear only once there's actually something carried to show */

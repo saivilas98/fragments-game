@@ -136,17 +136,17 @@ Object.assign(M2_AREAS, {
 
 /* new field-kit items */
 Object.assign(M2_KIT, {
-  iflash: { name: "Industrial Flashlight", icon: "st-flash",
+  iflash: { name: "Industrial Flashlight", icon: "st-iflash",
     desc: "Site-grade, throws a beam like a corridor of its own. The maintenance wing stops being a wall of dark." },
-  blueprint: { name: "Electrical Blueprint", icon: "st-fmap",
+  blueprint: { name: "Electrical Blueprint", icon: "st-blueprint",
     desc: "NORTHGATE — MAIN POWER, single sheet. Generator start order, feed runs, and one empty fuse slot circled." },
-  cutter: { name: "Cable Cutter", icon: "st-mkey",
+  cutter: { name: "Cable Cutter", icon: "st-cutter",
     desc: "Long-handled, insulated, heavy enough to mean it." },
-  gloves: { name: "Maintenance Gloves", icon: "st-fmap",
+  gloves: { name: "Maintenance Gloves", icon: "st-gloves",
     desc: "Class-0 rubber, initials inked in the cuff. You do not splice live-rated cable bare-handed." },
-  crank: { name: "Generator Crank", icon: "st-mkey",
+  crank: { name: "Generator Crank", icon: "st-crank",
     desc: "Cast iron, worn bright where hands go. Generator B is older than the station's manners." },
-  fuse: { name: "Main Power Fuse", icon: "st-mkey",
+  fuse: { name: "Main Power Fuse", icon: "st-fuse",
     desc: "400 amps of quiet potential, from the secure cage. The station's whole heartbeat, holdable in one hand." },
 });
 M2M.pickupLines.iflash = "The industrial flashlight thumps on, and the dark ahead becomes rooms instead of absence.";

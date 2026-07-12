@@ -86,26 +86,47 @@ deleting it, so the history stays visible.
   ("Room 304") doesn't exist yet to receive them.
 
 ### Housekeeping
-- **Title-screen ambience sprint** (dust motes, light shaft, quiet wind bed,
-  reused from the Void's own systems) is implemented and verified, but
-  **still uncommitted** — holding per explicit instruction ("commit and
-  deploy things later, not now"). Not a bug; just not yet closed out.
-- **Keyboard navigation + Controls panel sprint** is implemented and
-  verified, also **still uncommitted** for the same reason.
-- **Memory 02 inventory bar + cinematic-replay fix** is implemented and
-  verified, also **still uncommitted** for the same reason.
-- **Memory 01 UX/polish pass** is implemented and verified, also
-  **still uncommitted** for the same reason.
-- **Memory 02 keyboard navigation** (this sprint) is implemented and
-  verified, also **still uncommitted** for the same reason. Note: the
-  broader "generator wing has no in-fiction warning it's a complexity
-  step up" content item and the rest of the Memory 02 backlog are
-  deliberately not touched this sprint — scoped to keyboard access only,
-  per instruction.
+- Everything through "Memory 02 keyboard navigation" (in Resolved below)
+  has been committed and deployed to production. **Memory 02 inventory
+  icons + mobile overflow fix** (top of Resolved, most recent) is the
+  only item still holding uncommitted, per standing instruction. Note:
+  the "generator wing has no in-fiction warning" content item and the
+  rest of Memory 02's open backlog remain deliberately untouched — recent
+  M2 sprints were scoped narrowly per instruction (keyboard access, then
+  inventory icons) rather than a general pass.
 
 ---
 
 ## Resolved
+
+- **Memory 02's carried items all looked identical in the inventory bar.**
+  Reported directly by the player. Root cause: the generator-wing tools
+  (cable cutter, generator crank, main fuse) all reused the maintenance
+  key's icon class (`st-mkey`), and the blueprint and gloves both reused
+  the folded-map icon (`st-fmap`) — 6 conceptually different items
+  rendering as only 2 distinct shapes. Also found the same problem on the
+  two flashlights (`flashlight`/`iflash` both used `st-flash`) while
+  fixing the rest. Gave each of the 6 duplicated items its own
+  purpose-built CSS icon (`css/memory02.css`): a red-handled cutter, a
+  cast-iron crank with a hub, a capped cylindrical fuse, a blue-lined
+  rolled blueprint, a pair of rubber gloves, and a larger industrial
+  flashlight distinct from the standard one. Drawn in the same technique
+  already used for every other M2 icon (gradients/clip-path/pseudo-
+  elements, no images). Verified visually with all 9 kit items held at
+  once — each is now identifiable at a glance.
+
+  While verifying, found and fixed a second, related bug the player also
+  flagged: on narrow/mobile viewports the inventory row (9 items ≈ 680px)
+  overflowed its container with no way to reach the items past the edge —
+  confirmed via a real mobile-width screenshot showing items silently cut
+  off. Changed `#m2-inv-slots` to scroll horizontally instead of clipping
+  (`overflow-x: auto`, hidden scrollbar, `flex-shrink: 0` per slot so
+  items don't get squashed), and trimmed the bar's padding and hid the
+  "CARRIED" label under 480px to reclaim space in an already tight row.
+  Verified: scrolling the row to its end reveals the previously-unreachable
+  last item; all 9 slots remain in the DOM the whole time, nothing is
+  silently dropped. Zero console errors.
+  *(Sprint: Memory 02 inventory icons + mobile overflow fix. Not yet committed.)*
 
 - **No keyboard access to Memory 02.** Deferred from the original
   keyboard-nav sprint since M2's content is rendered dynamically per-view
@@ -134,7 +155,7 @@ deleting it, so the history stays visible.
   to keyboard access only, per instruction — the rest of Memory 02's open
   backlog (the generator-wing pacing note, the architecture/mission-splice
   debt, etc.) is untouched this sprint.
-  *(Sprint: Memory 02 keyboard navigation. Not yet committed.)*
+  *(Sprint: Memory 02 keyboard navigation. Committed.)*
 
 - **Memory 01 UX/polish batch** — five small, independent fixes done
   together at the player's request for "a good smooth user experience":
@@ -182,7 +203,7 @@ deleting it, so the history stays visible.
   text — confirms the keyboard path reaches the same handler a click does,
   not just that an attribute got added. Zero console errors across the
   whole batch.
-  *(Sprint: Memory 01 UX/polish pass. Not yet committed.)*
+  *(Sprint: Memory 01 UX/polish pass. Committed.)*
 
 - **Memory 02 had no persistent inventory bar — carried items were only
   visible inside the Field Kit panel, with no way to select and apply them
@@ -212,7 +233,7 @@ deleting it, so the history stays visible.
   unchanged (confirmed the emergency-cabinet puzzle still resolves
   correctly with nothing pre-selected), and the view-dots no longer
   overlap. Zero console errors.
-  *(Sprint: Memory 02 inventory bar. Not yet committed.)*
+  *(Sprint: Memory 02 inventory bar. Committed.)*
 
 - **Memory 02's opening cinematic replayed on every fresh page load**, not
   just mid-session Void round-trips — found while playtesting the full
@@ -221,7 +242,7 @@ deleting it, so the history stays visible.
   instead of the save. Changed to `M2.s.introSeen`, which persists.
   Verified: first-ever launch still shows the cinematic and saves the
   flag; a fresh page load afterward (same save) no longer shows it.
-  *(Sprint: Memory 02 inventory bar. Not yet committed.)*
+  *(Sprint: Memory 02 inventory bar. Committed.)*
 
 - **Memory 01 had no way back to the Void mid-session.** Memory 02 already
   had this — a "Leave Memory" HUD button (`#m2-exit-btn`) wired to
@@ -239,7 +260,7 @@ deleting it, so the history stays visible.
   leaving, and confirming the Void's pedestal correctly shows "Unfinished";
   re-entering from the Void correctly hits the existing resume/continue
   flow. Zero console errors.
-  *(Sprint: Leave Memory for M01. Not yet committed — see Housekeeping.)*
+  *(Sprint: Leave Memory for M01. Committed.)*
 
 - **No keyboard access to in-scene interactive objects, and no visible
   focus state anywhere.** Native `<button>` elements (menus, difficulty
@@ -272,7 +293,7 @@ deleting it, so the history stays visible.
   zoom-view, Tab reaches the package inside it, Enter opens the package —
   same effect as a click, one level deep); Void pedestals confirmed
   Tab-reachable and Enter-activatable. Zero console errors across the run.
-  *(Sprint: keyboard navigation + Controls panel. Not yet committed.)*
+  *(Sprint: keyboard navigation + Controls panel. Committed.)*
 
 - **Delayed `toast()` calls had no cancellation-on-navigate** — the exact
   mechanism behind the Void-message-bleeding-into-Memory-01 bug from the
@@ -288,7 +309,7 @@ deleting it, so the history stays visible.
   the positive case (stay in the Void, confirm the message still appears
   normally) — confirms the fix scoped the toast correctly rather than just
   silencing it.
-  *(Sprint: toast cancellation contract. Not yet committed.)*
+  *(Sprint: toast cancellation contract. Committed.)*
 
 - **Settings panel unreachable from the main menu.** Two bugs: (1) the panel
   was nested inside `#game`, hidden until a memory session starts — moved to
@@ -301,4 +322,4 @@ deleting it, so the history stays visible.
   `#menu-settings` to its exclusion list alongside the existing `#btn-mute`.
   All three fixed, verified via automated browser check from both entry
   points, zero regressions on the pre-existing in-game HUD path.
-  *(Sprint: Settings panel fix. Not yet committed — see Housekeeping above.)*
+  *(Sprint: Settings panel fix. Committed.)*
