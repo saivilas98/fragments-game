@@ -274,6 +274,18 @@ function toast(msg, ms = 2600, memoryStyle) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => hide(t), ms);
 }
+// A toast scheduled to fire later, only if it's still relevant when it does.
+// isStillValid is a zero-arg function reading whatever state already marks
+// "the screen that asked for this is still showing" (e.g. Void.active,
+// M2.active, $("game") not hidden) — no new state, just an explicit check
+// against state that already exists for other reasons. Without one, fires
+// unconditionally (same as a bare setTimeout(() => toast(...), delay)).
+function toastLater(msg, ms, delay, memoryStyle, isStillValid) {
+  setTimeout(() => {
+    if (isStillValid && !isStillValid()) return;
+    toast(msg, ms, memoryStyle);
+  }, delay);
+}
 // A memory fragment: the story reward for solving a puzzle.
 // Shown as a quiet line, then kept in the notebook under MEMORY.
 function memory(text) {

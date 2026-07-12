@@ -446,7 +446,9 @@ body.phase-2 .keypad-dot { animation: dotBlink 2.6s ease-in-out infinite; }
 
 /* ── Audio panel ── */
 #audio-panel {
-  position: fixed; top: 58px; right: 24px; z-index: 96;
+  /* z-index 111: must clear #title-screen (100), since Settings now opens
+     from the title screen as well as from inside a memory session. */
+  position: fixed; top: 58px; right: 24px; z-index: 111;
   background: var(--panel); border: 1px solid var(--panel-edge);
   border-radius: 10px; padding: 16px 18px;
   display: flex; flex-direction: column; gap: 12px;

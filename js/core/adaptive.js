@@ -65,7 +65,8 @@ function narratorCheck() {
   if (!line) return;
   narratorSaid[line.id] = true;
   narratorLastAt = now;
-  setTimeout(() => toast(line.text, 4600, true), 1200);
+  toastLater(line.text, 4600, 1200, true,
+    () => state && !state.escaped && !$("game").classList.contains("hidden"));
 }
 
 /* ── Behavior hooks on inspection ── */

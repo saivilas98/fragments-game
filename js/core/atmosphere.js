@@ -29,10 +29,13 @@ function wireAudioPanel() {
   paint();
 }
 wireAudioPanel();
-// close the panel when clicking elsewhere
+// close the panel when clicking elsewhere (but not on the click that just
+// opened it — #menu-settings is the title-screen opener, #btn-mute the
+// in-game HUD opener; both need to be excluded here, same as each other)
 document.addEventListener("click", (e) => {
   if (!$("audio-panel").classList.contains("hidden") &&
-      !e.target.closest("#audio-panel") && !e.target.closest("#btn-mute")) {
+      !e.target.closest("#audio-panel") && !e.target.closest("#btn-mute") &&
+      !e.target.closest("#menu-settings")) {
     hide($("audio-panel"));
   }
 });
@@ -232,7 +235,8 @@ const Atmosphere = {
     ev.fn();
     if (ev.text && !this.seenText[ev.id]) {
       this.seenText[ev.id] = true;
-      setTimeout(() => toast(ev.text, 4200, true), 400);
+      toastLater(ev.text, 4200, 400, true,
+        () => state && !state.escaped && !$("game").classList.contains("hidden"));
     }
   },
 };

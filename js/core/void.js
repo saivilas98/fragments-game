@@ -136,7 +136,7 @@ const Void = {
       } else if (r < 0.5 && this.stage() >= 2) {             // an echo from the station
         Sound.tone(660, 660, 0.3, "sine", 0.018);
         Sound.tone(880, 880, 0.3, "sine", 0.015, 0.35);
-        setTimeout(() => toast("Somewhere in the dark, very faint: a platform announcement, too far away to carry words.", 4600, true), 900);
+        toastLater("Somewhere in the dark, very faint: a platform announcement, too far away to carry words.", 4600, 900, true, () => this.active);
       } else if (r < 0.56 && this.stage() >= 1) {
         Ambience.burst(900, 1.2, 0.012, 0.4);                // static, fading as the void heals
       }
@@ -168,7 +168,7 @@ const Void = {
     this.startAmbience();
     if (!localStorage.getItem("fragments_void_seen")) {
       localStorage.setItem("fragments_void_seen", "1");
-      setTimeout(() => toast("The space between memories. What you recover, it keeps.", 5600, true), 2600);
+      toastLater("The space between memories. What you recover, it keeps.", 5600, 2600, true, () => this.active);
     }
   },
   exit() {

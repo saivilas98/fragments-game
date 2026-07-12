@@ -187,7 +187,80 @@ html.text-l { font-size: 18px; }
 body.reduce-anim .wall, body.reduce-anim .ceiling-light,
 body.reduce-anim #fx-dust i, body.reduce-anim .leaf,
 body.reduce-anim .zv-leaf, body.reduce-anim .mug-steam,
-body.reduce-anim .pane::after, body.reduce-anim .zv-pane::after { animation: none !important; }
+body.reduce-anim .pane::after, body.reduce-anim .zv-pane::after,
+body.reduce-anim .ts-dust i, body.reduce-anim .ts-shaft,
+body.reduce-anim #title-ambience::before { animation: none !important; }
+
+/* ═══════════════════════════════════════════════
+   Title screen ambience — a quieter, slower cousin
+   of the Void. Reuses the Void's own building blocks
+   (dust via the shared `mote` keyframe, a light shaft,
+   the shared `breathe` pulse) at reduced density and
+   speed. No new keyframes. Purely decorative: sits
+   behind the existing menu, absolutely positioned so
+   it never affects the flex layout of .title-inner.
+   ═══════════════════════════════════════════════ */
+#title-ambience {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden;
+  pointer-events: none; opacity: 0;
+  transition: opacity 2.4s ease;
+}
+#title-ambience.on { opacity: 1; }
+/* slow breathing pulse, same keyframe as the Void's #void::before / Memory 01's ceiling-light */
+#title-ambience::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 32%, rgba(232, 230, 225, 0.045), transparent 55%);
+  animation: breathe 15s ease-in-out infinite;
+}
+/* one faint shaft, reusing .vd-shaft's own look at lower opacity */
+.ts-shaft {
+  position: absolute; top: -5%; height: 65%; width: 170px;
+  background: linear-gradient(to bottom, rgba(232, 230, 225, 0.045), transparent 80%);
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  filter: blur(3px);
+}
+/* sparse, slow dust — same `mote` keyframe as the Void/apartment, just fewer and slower */
+.ts-dust i {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%;
+  background: rgba(232, 230, 225, 0.16);
+  animation: mote 34s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-dust i, .ts-shaft, #title-ambience::before { animation: none !important; }
+}
+
+/* ═══════════════════════════════════════════════
+   Keyboard controls — corner entry button (title
+   screen) + reference panel (body-level, dual entry
+   point, same pattern as #audio-panel).
+   ═══════════════════════════════════════════════ */
+.corner-btn {
+  position: fixed; top: 20px; right: 24px; z-index: 101;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-dim);
+  font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 7px 12px; border-radius: 6px; cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.corner-btn:hover { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+#controls-panel {
+  position: fixed; top: 58px; right: 24px; z-index: 112;
+  background: var(--panel); border: 1px solid var(--panel-edge);
+  border-radius: 10px; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  animation: toastIn 0.3s var(--ease);
+  min-width: 260px;
+}
+.ctrl-row { display: flex; align-items: center; gap: 12px; font-size: 0.8rem; color: var(--text-dim); }
+.ctrl-keys { min-width: 90px; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.ctrl-row kbd {
+  background: rgba(255, 255, 255, 0.08); border: 1px solid var(--panel-edge);
+  border-radius: 4px; padding: 2px 6px; font-size: 0.7rem; color: var(--text);
+  font-family: inherit;
+}
 
 /* colorblind-friendly accent (brass → cool blue, higher contrast) */
 body.cb-mode {

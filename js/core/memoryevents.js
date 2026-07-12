@@ -57,6 +57,12 @@ const MemoryEvents = {
 };
 setInterval(() => MemoryEvents.tick(), 13000);
 
+/* validity checks for this file's own toastLater() calls — reused across
+   the several delayed-toast sites below rather than repeated inline */
+const dmeM01Valid = () => typeof state !== "undefined" && state && !state.escaped &&
+  !$("game").classList.contains("hidden");
+const dmeVoidValid = () => typeof Void !== "undefined" && Void.active;
+
 /* helper: distant, always distant */
 const dmeFar = {
   footsteps() { [0, 0.4, 0.85, 1.2].forEach((t, i) =>
@@ -104,26 +110,26 @@ MemoryEvents.register({
         Sound.tone(1500, 1350, 0.03, "square", 0.04);
         if (!MemoryEvents.fired["m1-tick-said"]) {
           MemoryEvents.markOnce("m1-tick-said");
-          setTimeout(() => toast("One tick. From a clock with no battery in it. Just the one.", 4600, true), 800);
+          toastLater("One tick. From a clock with no battery in it. Just the one.", 4600, 800, true, dmeM01Valid);
         }
       } },
     { id: "m1-steps", w: 2, cd: 200, run() {
         dmeFar.footsteps();
         if (!MemoryEvents.fired["m1-steps-said"]) {
           MemoryEvents.markOnce("m1-steps-said");
-          setTimeout(() => toast("Footsteps, soft, in another room. The apartment has no other rooms.", 4600, true), 1400);
+          toastLater("Footsteps, soft, in another room. The apartment has no other rooms.", 4600, 1400, true, dmeM01Valid);
         }
       } },
     { id: "m1-horn", w: 1, cd: 280, run() {
         dmeFar.horn();
         if (!MemoryEvents.fired["m1-horn-said"]) {
           MemoryEvents.markOnce("m1-horn-said");
-          setTimeout(() => toast("A train horn, streets away. There are no tracks near this apartment. You checked, once, years ago — why did you check?", 5200, true), 1600);
+          toastLater("A train horn, streets away. There are no tracks near this apartment. You checked, once, years ago — why did you check?", 5200, 1600, true, dmeM01Valid);
         }
       } },
     { id: "m1-laugh", w: 1, cd: 340, once: true, run() {
         dmeFar.laugh();
-        setTimeout(() => toast("A small laugh, very far off, gone before you can decide whose it was.", 4600, true), 900);
+        toastLater("A small laugh, very far off, gone before you can decide whose it was.", 4600, 900, true, dmeM01Valid);
       } },
     { id: "m1-matchbook", w: 1, cd: 999, once: true,
       cond: () => state.drawerUnlocked && state.usbInserted && currentZoom !== "zoom-desk",
@@ -239,7 +245,7 @@ MemoryEvents.register({
       } },
     { id: "vd-steps", w: 1, cd: 300, once: true, run() {
         dmeFar.footsteps();
-        setTimeout(() => toast("Footsteps in the dark, unhurried, neither approaching nor leaving. The void has one visitor. You count again. One.", 5600, true), 1200);
+        toastLater("Footsteps in the dark, unhurried, neither approaching nor leaving. The void has one visitor. You count again. One.", 5600, 1200, true, dmeVoidValid);
       } },
   ],
 });

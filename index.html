@@ -14,6 +14,21 @@
 
 <!-- ═══════════ MAIN MENU ═══════════ -->
 <div id="title-screen">
+  <!-- Ambience: a quieter, slower cousin of the Void. Purely decorative,
+       sits behind the menu (absolute + z-index:0), no effect on menu layout. -->
+  <div id="title-ambience">
+    <div class="ts-shaft" style="left:22%"></div>
+    <div class="ts-dust">
+      <i style="left:35%;top:22%;animation-delay:-2s"></i>
+      <i style="left:58%;top:15%;animation-delay:-14s;animation-duration:29s"></i>
+      <i style="left:47%;top:33%;animation-delay:-22s"></i>
+      <i style="left:64%;top:27%;animation-delay:-8s;animation-duration:31s"></i>
+    </div>
+  </div>
+  <!-- Keyboard-controls entry point, title-screen side. Corner-positioned
+       (not in the centered menu list) so it's reachable the same way from
+       every screen; mirrors #btn-controls in the in-game HUD below. -->
+  <button id="ts-controls-btn" class="corner-btn" title="Keyboard controls">&#9096; Controls</button>
   <div class="title-inner" id="title-main">
     <h1 class="fr-title">FRAGMENTS</h1>
     <p class="fr-sub">A PSYCHOLOGICAL PUZZLE EXPERIENCE</p>
@@ -128,31 +143,8 @@
       <button id="btn-hint" class="hud-btn" title="Get a hint">Hint</button>
       <button id="btn-restart" class="hud-btn" title="Restart game">Restart</button>
       <button id="btn-mute" class="hud-btn" title="Audio settings">Audio</button>
+      <button id="btn-controls" class="hud-btn" title="Keyboard controls">Controls</button>
     </div>
-  </div>
-
-  <!-- Settings panel -->
-  <div id="audio-panel" class="hidden">
-    <div class="audio-row">
-      <label>Ambience</label>
-      <input type="range" id="vol-amb" min="0" max="100" value="80">
-      <button id="mute-amb" class="btn-small">Mute</button>
-    </div>
-    <div class="audio-row">
-      <label>Effects</label>
-      <input type="range" id="vol-sfx" min="0" max="100" value="80">
-      <button id="mute-sfx" class="btn-small">Mute</button>
-    </div>
-    <div class="audio-row">
-      <label>Text size</label>
-      <button class="btn-small" data-ts="s">S</button>
-      <button class="btn-small" data-ts="m">M</button>
-      <button class="btn-small" data-ts="l">L</button>
-    </div>
-    <div class="audio-row"><label>Animations</label><button id="set-anim" class="btn-small">Full</button></div>
-    <div class="audio-row"><label>Colorblind</label><button id="set-cb" class="btn-small">Off</button></div>
-    <div class="audio-row"><label>Autosave</label><button id="set-autosave" class="btn-small">On</button></div>
-    <div class="audio-row"><label>Display</label><button id="set-fullscreen" class="btn-small">Fullscreen</button></div>
   </div>
 
   <!-- Room viewport: four walls -->
@@ -625,6 +617,46 @@
   </div>
 </div>
 
+<!-- Settings panel — body-level so it's reachable from the title screen,
+     not just from inside an active memory session. Same pattern as
+     #archive-overlay below. position:fixed, so relocating it here is
+     visually a no-op; only fixes which ancestor's display:none can hide it. -->
+<div id="audio-panel" class="hidden">
+  <div class="audio-row">
+    <label>Ambience</label>
+    <input type="range" id="vol-amb" min="0" max="100" value="80">
+    <button id="mute-amb" class="btn-small">Mute</button>
+  </div>
+  <div class="audio-row">
+    <label>Effects</label>
+    <input type="range" id="vol-sfx" min="0" max="100" value="80">
+    <button id="mute-sfx" class="btn-small">Mute</button>
+  </div>
+  <div class="audio-row">
+    <label>Text size</label>
+    <button class="btn-small" data-ts="s">S</button>
+    <button class="btn-small" data-ts="m">M</button>
+    <button class="btn-small" data-ts="l">L</button>
+  </div>
+  <div class="audio-row"><label>Animations</label><button id="set-anim" class="btn-small">Full</button></div>
+  <div class="audio-row"><label>Colorblind</label><button id="set-cb" class="btn-small">Off</button></div>
+  <div class="audio-row"><label>Autosave</label><button id="set-autosave" class="btn-small">On</button></div>
+  <div class="audio-row"><label>Display</label><button id="set-fullscreen" class="btn-small">Fullscreen</button></div>
+</div>
+
+<!-- Keyboard controls reference — same body-level / dual-entry-point pattern
+     as #audio-panel above (title-screen button + in-game HUD button, one
+     shared panel). -->
+<div id="controls-panel" class="hidden">
+  <div class="ctrl-row"><span class="ctrl-keys"><kbd>&larr;</kbd><kbd>&rarr;</kbd></span><span>Look around the room</span></div>
+  <div class="ctrl-row"><span class="ctrl-keys"><kbd>Tab</kbd></span><span>Cycle to the next object</span></div>
+  <div class="ctrl-row"><span class="ctrl-keys"><kbd>Shift</kbd>+<kbd>Tab</kbd></span><span>Cycle to the previous object</span></div>
+  <div class="ctrl-row"><span class="ctrl-keys"><kbd>Enter</kbd> / <kbd>Space</kbd></span><span>Select / interact</span></div>
+  <div class="ctrl-row"><span class="ctrl-keys"><kbd>N</kbd></span><span>Notebook</span></div>
+  <div class="ctrl-row"><span class="ctrl-keys"><kbd>I</kbd></span><span>Inventory</span></div>
+  <div class="ctrl-row"><span class="ctrl-keys"><kbd>Esc</kbd></span><span>Back / close</span></div>
+</div>
+
 <!-- Toast messages (body-level so they show over menus and endings too) -->
 <div id="toast" class="hidden"></div>
 
@@ -663,5 +695,7 @@
 <script src="js/core/onboarding.js"></script>
 <script src="js/core/void.js"></script>
 <script src="js/core/memoryevents.js"></script>
+<script src="js/core/title-ambience.js"></script>
+<script src="js/core/keyboard-nav.js"></script>
 </body>
 </html>

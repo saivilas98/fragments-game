@@ -44,7 +44,9 @@ const Fragments = {
     this.progress.unlocked = Math.max(this.progress.unlocked, idx + 2);
     this.saveProgress();
     if (first && this.registry[idx + 1]) {
-      setTimeout(() => toast("A new memory is surfacing. Check Memory Select.", 5000, true), 1500);
+      // Not tied to one specific screen's fiction, so only a light-touch
+      // check: don't speak into a backgrounded tab.
+      toastLater("A new memory is surfacing. Check Memory Select.", 5000, 1500, true, () => !document.hidden);
     }
   },
 

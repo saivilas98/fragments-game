@@ -246,7 +246,8 @@ Events.on("puzzleSolved", ({ solved }) => {
   if (OB_MILESTONES[solved] && !state.obMilestones.includes(solved)) {
     state.obMilestones.push(solved);
     save();
-    setTimeout(() => toast(OB_MILESTONES[solved], 4600, true), 2200);
+    toastLater(OB_MILESTONES[solved], 4600, 2200, true,
+      () => state && !state.escaped && !$("game").classList.contains("hidden"));
   }
 });
 

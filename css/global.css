@@ -18,6 +18,15 @@
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Keyboard focus — one rule for every focusable element in the game,
+   native (button/input) or JS-activated (.hotspot, inv-slot, vd-ped, etc). */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html, body {

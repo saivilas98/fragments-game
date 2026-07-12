@@ -120,7 +120,10 @@ M2F.complete = function () {
       $("m2c-menu").click();                 // clean up + return to menu…
       Fragments.renderMemorySelect();        // …then straight to the memory timeline
       Fragments.showScreen("title-select");
-      setTimeout(() => toast("Room 304 is still surfacing. It will open in a future update — the station will keep.", 5200, true), 800);
+      // this toast is meant to land on the memory-select screen it just
+      // opened — confirm that screen is still the one showing
+      toastLater("Room 304 is still surfacing. It will open in a future update — the station will keep.", 5200, 800, true,
+        () => $("title-select") && !$("title-select").classList.contains("hidden"));
     });
     row.appendChild(btn);
   }
