@@ -347,8 +347,10 @@ body.cb-mode {
    Also found while verifying: this shares #toast's own new mobile
    position (top:118px) — a plausible collision, since the strip is
    visible for its first ~8s and an early item pickup fires a toast in
-   that same window. Sits below toast's band instead. */
-@media (max-width: 480px) {
+   that same window. Sits below toast's band instead. Breakpoint matches
+   #toast/#hint-panel's — same collision, same finding that it persists
+   to 1200px, not just phone widths. */
+@media (max-width: 1240px) {
   #controls-strip { top: 195px; bottom: auto; left: 12px; right: 12px;
     transform: none; width: auto; justify-content: center; }
 }

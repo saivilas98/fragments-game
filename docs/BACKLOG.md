@@ -67,14 +67,44 @@ deleting it, so the history stays visible.
   ("Room 304") doesn't exist yet to receive them.
 
 ### Housekeeping
-- Everything through "backlog cleanup pass" (HUD wrap, z-index scale,
-  key migration) has been committed and deployed to production.
-  **The mobile overlap fix** (top of Resolved, most recent) is still
-  holding uncommitted, per standing instruction.
+- Everything through "mobile overlap fix" (toast, hint panel,
+  controls-strip, captions) has been committed and deployed to
+  production. **The breakpoint range correction** (top of Resolved,
+  most recent) is still holding uncommitted, per standing instruction.
 
 ---
 
 ## Resolved
+
+- **The previous mobile overlap fix didn't actually cover most of the
+  affected width range.** Reported directly by the player ("things are
+  still overlapping in portrait mode") after that sprint deployed. First
+  checked whether the fix was even live on production (it was — this
+  wasn't a caching issue), then ran a width sweep against the live site
+  from 320px to 1440px rather than guessing at another fix. Root cause:
+  the previous fix scoped every media query to `max-width: 480px`, on
+  the assumption that "phone" was the whole problem. It wasn't. `#toast`
+  scales its width with the viewport (`80vw`), so it stays wide enough
+  to reach `#hint-panel`'s corner position far past phone sizes — the
+  sweep found that specific collision persists all the way to *1200px*
+  (every tablet, every small-to-mid laptop window) and only resolves on
+  its own at 1280px, a common real laptop resolution. `#controls-strip`
+  shares that band with `#toast`, so it had the identical gap.
+  `#m2-caption`'s collision with exit signs turned out to have a
+  *different* range (persists to 768px, clears by 1024px, since exit-
+  sign position is percentage-based and translates to more absolute
+  pixels as the viewport grows) — checked separately rather than
+  assumed to match, and sized to what was actually found. Re-verified
+  the entire 320px–1440px range afterward (not just the specific widths
+  that were broken) and confirmed zero overlaps anywhere, plus confirmed
+  desktop's computed values are byte-identical above the new breakpoints
+  (`hint-panel` still exactly `76px` / `300px` at 1440px). Also checked
+  the other fixes from the two earlier mobile sprints (Void pedestal
+  scroll, both HUDs' "More" dropdown, both inventory bars' overflow
+  scroll) against this same wide range — none of them had the same gap,
+  so none needed changing.
+  *(Sprint: mobile overlap fix, breakpoint range correction. Not yet
+  committed.)*
 
 - **Elements overlapping and spoiling the experience on a phone** —
   reported directly by the player after the earlier mobile-playability

@@ -902,17 +902,22 @@ button { font-family: inherit; cursor: pointer; }
 #hint-text { font-size: 0.9rem; line-height: 1.7; color: var(--text); margin-bottom: 14px; }
 #hint-text .hint-level { display: block; color: var(--accent); font-size: 0.65rem; letter-spacing: 0.25em; margin-bottom: 8px; }
 
-/* Narrow viewports: confirmed via real phone screenshots that #toast
-   (top:76px, ~80vw wide) and #hint-panel (top:76px, right-anchored,
-   300px wide) land in the same band and visually collide — on a phone
-   those widths cover nearly the whole screen, unlike the wide desktop
-   gap between a centered toast and a corner panel. #toast also
-   overlapped .btn-back (top:70px, left:24px) inside zoom views for the
-   same reason. Stack them: back-button row, then toast below it, then
-   the hint panel (which stays open, unlike a toast) further below with
-   room to spare, and let the hint panel span the width instead of
-   assuming a spare 300px corner exists. */
-@media (max-width: 480px) {
+/* #toast (top:76px, max-width:80vw) and #hint-panel (top:76px, right-
+   anchored, fixed 300px) land in the same band and visually collide.
+   First pass scoped this to max-width:480px assuming "phone" was the
+   whole problem — wrong. #toast's width scales with viewport (80vw), so
+   it stays wide enough to reach hint-panel's corner far past phone
+   sizes: a width sweep against the live site found the collision
+   persists up to 1200px (every tablet, every small-to-mid laptop
+   window) and only clears on its own at 1280px, a common real laptop
+   resolution. Extended the breakpoint to match that finding instead of
+   a guessed device-class cutoff. #toast also overlapped .btn-back
+   (top:70px, left:24px) inside zoom views for the same reason. Stack
+   them: back-button row, then toast below it, then the hint panel
+   (which stays open, unlike a toast) further below with room to spare,
+   and let the hint panel span the width instead of assuming a spare
+   300px corner exists. */
+@media (max-width: 1240px) {
   #toast { top: 118px; max-width: 88vw; }
   #hint-panel { left: 12px; right: 12px; width: auto; top: 290px; }
 }

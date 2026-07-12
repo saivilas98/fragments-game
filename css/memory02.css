@@ -388,8 +388,13 @@
    Staying bottom-anchored but clearing the dominant 8-9% band with real
    margin is the better trade: right for the large majority of areas,
    and even where a rarer exception still comes close, pointer-events is
-   off so it's never a functional blocker, only an occasional visual one. */
-@media (max-width: 480px) {
+   off so it's never a functional blocker, only an occasional visual one.
+   Breakpoint (like #toast's) was first guessed at phone-only widths —
+   a width sweep against the live site found this specific collision
+   persists to 768px and clears on its own by 1024px, since exit-sign
+   bottom% offsets translate to more absolute pixels as viewport grows;
+   sized to that finding instead. */
+@media (max-width: 900px) {
   #m2-caption { bottom: 190px; max-width: 90vw; pointer-events: none; }
 }
 
