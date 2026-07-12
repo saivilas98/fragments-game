@@ -233,6 +233,21 @@ const Void = {
       location.reload();
     });
   }
+  // mid-session exit — Memory 01 previously had no way back to the Void
+  // short of a full reload; Memory 02 already has this via #m2-exit-btn /
+  // M2.leave(), this mirrors that. Non-destructive: state already
+  // autosaves after nearly every action, same reasoning as M2.leave().
+  const leaveBtn = $("btn-leave");
+  if (leaveBtn) {
+    leaveBtn.addEventListener("click", () => {
+      Sound.ensure(); Sound.click();
+      save();
+      if (Ambience.started) Ambience.setWeather(0, 0);
+      Atmosphere.phase = -1;   // so weather re-applies cleanly if m01 is resumed later
+      hide($("game"));
+      Void.enter();
+    });
+  }
 })();
 
 /* memory 02 returns to the void when left or completed */

@@ -211,9 +211,14 @@ M2.toggleMap = function () {
     if (lines) lines.innerHTML =
       "Some memories fade.<br>Some refuse to disappear.<br><br>" +
       "Every memory holds pieces, waiting to be recovered.<br>Look closely. Nothing here is accidental.";
-    // the in-world objective, once the room is visible
+    // the in-world objective, once the room is visible — only as a nudge
+    // for a player who hasn't started yet; a flat timer with no progress
+    // check could fire right alongside a real "you found something" beat
+    // for anyone who moves fast, which reads as contradictory
     setTimeout(() => {
-      if (state && !state.escaped) toast("This memory feels incomplete. Recover what remains.", 5600, true);
+      if (state && !state.escaped && PROGRESS_FLAGS.filter((f) => state[f]).length === 0) {
+        toast("This memory feels incomplete. Recover what remains.", 5600, true);
+      }
     }, 13500);
   };
 })();

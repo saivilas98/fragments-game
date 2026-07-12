@@ -783,7 +783,7 @@ $("btn-mute").addEventListener("click", () => {
   Sound.click();
 });
 $("btn-restart").addEventListener("click", () => {
-  if (confirm("Restart the escape room from the beginning?")) {
+  if (confirm("Begin this memory again from the start? Your progress will be lost.")) {
     clearSave();
     location.reload();
   }

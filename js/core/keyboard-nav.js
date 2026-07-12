@@ -34,7 +34,15 @@ function makeActivatable(el) {
   });
 }
 
-/* ── Memory 01: static content, sweep once ── */
+/* ── Memory 01: static content, sweep once ──
+   Critical-path objects plus, as of this pass, every optional/flavor
+   object too: the ~35 environmental lore objects (.decor-lore, spawned
+   synchronously by apartment-lore.js before this file loads — same
+   one-time sweep works unchanged), the collectibles (.collectible), the
+   memory-echo photo frame, and the two conditional sticky notes (already
+   in the DOM at boot, just hidden until earned — .hidden already excludes
+   them from the tab order until shown, same reasoning as everything else
+   here). */
 const M01_KEYBOARD_TARGETS = [
   ".hotspot",                                          // all 12 wall objects
   "#package-box", "#loose-book", ".big-book", "#shelf-key",
@@ -45,6 +53,8 @@ const M01_KEYBOARD_TARGETS = [
   "#envelope", "#table-masterkey",
   "#clock-panel", "#safe-battery",
   "#door-lock",
+  ".decor-lore", ".collectible",
+  "#desk-frame", "#helper-sticky", "#ngplus-sticky", "#zv-clock-face",
 ].join(", ");
 document.querySelectorAll(M01_KEYBOARD_TARGETS).forEach(makeActivatable);
 

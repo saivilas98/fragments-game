@@ -266,6 +266,11 @@ $("notebook-overlay").addEventListener("click", (e) => { if (e.target === $("not
 /* ───────── Toast + notes ───────── */
 let toastTimer = null;
 function toast(msg, ms = 2600, memoryStyle) {
+  // don't float an ambient message over a focused reading moment — the
+  // note overlay is meant to be undivided attention, and toast (z-index
+  // 260) sits visually above it (z-index 80) so it would otherwise show
+  const noteOpen = $("note-overlay") && !$("note-overlay").classList.contains("hidden");
+  if (noteOpen) return;
   const t = $("toast");
   t.textContent = msg;
   t.classList.toggle("memory", !!memoryStyle);
@@ -300,6 +305,7 @@ function memory(text) {
 function showNote(html) {
   $("note-paper").innerHTML = html;
   show($("note-overlay"));
+  hide($("toast"));   // clear anything already floating before it can linger on top
   Sound.page();
 }
 $("note-overlay").addEventListener("click", () => hide($("note-overlay")));

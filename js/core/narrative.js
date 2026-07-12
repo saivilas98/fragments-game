@@ -106,6 +106,7 @@ function maybeFalseMemory() {
   ghost.style.cssText = "position:absolute;right:16%;bottom:30px;";
   ghost.title = "An old coin";
   $("zoom-sofa").querySelector(".zv-sofa").appendChild(ghost);
+  makeActivatable(ghost);   // created after boot, the static sweep never sees it
   ghost.addEventListener("click", (e) => {
     e.stopPropagation();
     ghost.remove();

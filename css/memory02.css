@@ -1606,3 +1606,23 @@
 }
 .st-edge-hot:hover { background: linear-gradient(rgba(216, 151, 60, 0.10), transparent); }
 .m2c-btn-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+/* ═══ Bottom inventory bar — same #inventory look as Memory 01,
+   scoped to #m2 so it only shows while a Memory 02 session is active. ═══ */
+#m2-inventory {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 60;
+  display: flex; align-items: center; gap: 18px;
+  padding: 12px 24px;
+  background: linear-gradient(to top, rgba(9, 11, 16, 0.95), rgba(9, 11, 16, 0.7));
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+#m2-inv-slots { display: flex; gap: 10px; }
+/* the station-kit icons (st-flash/st-mkey/st-fmap) are drawn for in-scene
+   placement at 36-46px wide with position:absolute — scale + recenter them
+   for the 64px slot, same approach Memory 01 takes for its own item icons */
+#m2-inv-slots .inv-slot > div {
+  position: static !important; transform: scale(0.85);
+}
+/* the inventory bar sits directly under the view dots' usual spot — lift
+   them clear only once there's actually something carried to show */
+#m2.has-inv #m2-viewdots { bottom: 106px; }

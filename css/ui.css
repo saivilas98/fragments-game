@@ -108,6 +108,16 @@ body.replay .rug-front { transform: translateX(-10px); }
   letter-spacing: 0.55em !important;
   margin-bottom: 10px !important;
 }
+/* clamp()'s 2.6rem floor plus 0.55em letter-spacing on a 9-letter word
+   overflows the viewport on narrow/mobile widths (confirmed clipping on
+   both sides at 414px) — letter-spacing doesn't shrink with vw the way
+   font-size does, so it needs its own narrow-viewport step down. */
+@media (max-width: 480px) {
+  .fr-title {
+    font-size: clamp(1.8rem, 9vw, 2.6rem) !important;
+    letter-spacing: 0.32em !important;
+  }
+}
 .fr-sub {
   color: var(--text-dim); letter-spacing: 0.42em; font-size: 0.68rem;
   margin-bottom: 54px;

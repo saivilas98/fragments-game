@@ -181,8 +181,13 @@ m2Dress("tunnel", 0, [
 const _m2Start = M2.start.bind(M2);
 M2.start = function () {
   _m2Start();
-  if (this._introDone) return;
-  this._introDone = true;
+  // saved (not just in-memory) so the cinematic doesn't replay after a
+  // page reload — e.g. closing and reopening the tab, or the browser
+  // restoring the session — only once per playthrough, same as a real
+  // player would expect from a "skip" they already used.
+  if (this.s.introSeen) return;
+  this.s.introSeen = true;
+  this.save();
   const intro = document.createElement("div");
   intro.id = "m2-intro";
   intro.innerHTML = `
