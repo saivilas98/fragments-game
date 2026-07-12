@@ -335,6 +335,23 @@ body.cb-mode {
 }
 #controls-strip.fading { opacity: 0; }
 .ctrl-item { text-align: center; }
+
+/* Narrow viewports: confirmed via real phone screenshots that a fixed
+   bottom:96px lands mid-screen on a short phone instead of the desktop's
+   generous lower margin, overlapping a zoom view's own caption text, the
+   bottom inventory row, and the notebook panel — three different things
+   depending on what's open when the one-time tip is still fading. Move
+   it under the HUD instead, where the only thing sharing that band is
+   the back button — and this strip only ever needs to be visible from
+   the main room view before a zoom is opened, so that band is clear.
+   Also found while verifying: this shares #toast's own new mobile
+   position (top:118px) — a plausible collision, since the strip is
+   visible for its first ~8s and an early item pickup fires a toast in
+   that same window. Sits below toast's band instead. */
+@media (max-width: 480px) {
+  #controls-strip { top: 195px; bottom: auto; left: 12px; right: 12px;
+    transform: none; width: auto; justify-content: center; }
+}
 .ctrl-key {
   display: inline-block; min-width: 34px; padding: 4px 10px;
   border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px;

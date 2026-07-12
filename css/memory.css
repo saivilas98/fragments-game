@@ -68,7 +68,7 @@ body.diff-expert .inv-slot:hover .inv-tooltip { opacity: 0; }
 
 /* ── Inventory bar right side ── */
 #inventory { justify-content: flex-start; }
-.inv-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.inv-right { margin-left: auto; display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
 #collectible-count { font-size: 0.7rem; letter-spacing: 0.2em; color: var(--text-dim); cursor: default; }
 #collectible-count b { color: var(--accent); }
 

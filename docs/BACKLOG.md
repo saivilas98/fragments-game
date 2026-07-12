@@ -67,16 +67,70 @@ deleting it, so the history stays visible.
   ("Room 304") doesn't exist yet to receive them.
 
 ### Housekeeping
-- Everything through "Memory 02 inventory icons + mobile overflow fix"
-  has been committed and deployed to production. **Memory 02
-  generator-wing pacing note**, **the mobile playability fix**, and
-  **the backlog cleanup pass** (HUD wrap, z-index scale, key migration —
-  all in Resolved, most recent first) are still holding uncommitted,
-  per standing instruction.
+- Everything through "backlog cleanup pass" (HUD wrap, z-index scale,
+  key migration) has been committed and deployed to production.
+  **The mobile overlap fix** (top of Resolved, most recent) is still
+  holding uncommitted, per standing instruction.
 
 ---
 
 ## Resolved
+
+- **Elements overlapping and spoiling the experience on a phone** —
+  reported directly by the player after the earlier mobile-playability
+  fix. That sprint fixed the *structural* blockers (the Void, both HUDs);
+  this one is about content-level overlap, found via a proper phone
+  review (375×667, both memories, several walls/zoom views/panels) done
+  *before* any changes, with a checklist shown to the player first as
+  requested. Root cause was consistent across every instance: message
+  and panel elements (`#toast`, `#hint-panel`, the one-time
+  `#controls-strip` tip, Memory 02's `#m2-caption`) all use a fixed
+  pixel offset from an edge, sized for a spacious desktop screen — on a
+  short phone screen those offsets land mid-screen instead of in a clear
+  margin, directly on top of whatever else is there. Five confirmed,
+  fixed:
+  1. `#toast` and `#hint-panel` shared the same `top: 76px` band and
+     were both nearly full-width on mobile — a toast could cover the
+     hint text it interrupted. Toast also overlapped `.btn-back` inside
+     zoom views for the same reason.
+  2. `#controls-strip` (the one-time "← → Look Around / Click Inspect"
+     tip) at `bottom: 96px` overlapped a zoom view's caption text, the
+     bottom inventory row, and the notebook panel — three different
+     things depending on what happened to be open while it was still
+     fading. Moved under the HUD instead.
+  3. Memory 01's own inventory bar had no overflow handling — with 3+
+     items held, the Notebook button (pinned right via `margin-left:
+     auto`) got clipped off-screen entirely. Same `overflow-x: auto` +
+     `min-width: 0` fix already proven on Memory 02's inventory bar,
+     applied here too — a gap from that earlier sprint, closed now.
+  4. Memory 02's `#m2-caption` overlapped its own area's exit-sign
+     buttons. Moving it to the top (mirroring the controls-strip fix)
+     first seemed right but surfaced a *different* collision — a few
+     areas (Ticket Hall's "Way Out"/"Platforms" reveal signs) place
+     exit signs near the top instead. Sampled every exit-sign position
+     across the whole codebase before settling on a fix: ~80% cluster
+     at a consistent `bottom: 8-9%`, so staying bottom-anchored with
+     real clearance above that band was the better trade — right for
+     the large majority of areas, and `pointer-events: none` means even
+     a rare remaining edge case is never a functional blocker, only an
+     occasional visual one.
+  5. Found while verifying fix #2: repositioning the controls-strip put
+     it in the *same* band as the newly-repositioned toast, so an early
+     item pickup (very plausible in the strip's first ~8 seconds) would
+     collide the two fixes with each other. Caught by re-testing the
+     exact scenario that produced it, not assumed fixed — separated
+     toast, controls-strip, and hint-panel into three distinct bands
+     with real gaps between them, in that priority order (toast is most
+     common and time-sensitive, hint-panel least likely to coexist with
+     the other two).
+  Verified via real Playwright screenshots and computed bounding-box
+  overlap checks (not just "no longer visually touching" by eye) for
+  every fix, including the two cases that needed a second pass after
+  the first attempt didn't fully hold up. Desktop confirmed pixel-
+  identical throughout — hint-panel and controls-strip render at their
+  original coordinates when actually triggered at 1440px. Zero console
+  errors across the whole verification pass.
+  *(Sprint: mobile overlap fix. Not yet committed.)*
 
 - **Three standing technical-debt items closed in one pass** (the
   player asked to clear the backlog; these three were the ones safely

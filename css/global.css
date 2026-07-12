@@ -802,9 +802,20 @@ button { font-family: inherit; cursor: pointer; }
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 .inv-label { font-size: 0.65rem; letter-spacing: 0.3em; color: var(--text-dim); }
-#inv-slots { display: flex; gap: 10px; }
+/* confirmed via a real phone screenshot: with 3+ items held, this row
+   (label + slots + the found-count/Notebook group pinned right via
+   .inv-right's margin-left:auto) outgrows a narrow viewport and clips
+   the Notebook button off-screen entirely. min-width:0 lets #inv-slots
+   shrink below its content's natural width instead of forcing the row
+   wider, so it scrolls internally and .inv-right stays put — same fix
+   already proven for Memory 02's inventory bar (#m2-inv-slots). */
+#inv-slots {
+  display: flex; gap: 10px; min-width: 0;
+  overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
+}
+#inv-slots::-webkit-scrollbar { display: none; }
 .inv-slot {
-  width: 64px; height: 64px; border-radius: 8px;
+  width: 64px; height: 64px; flex-shrink: 0; border-radius: 8px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);
   display: flex; align-items: center; justify-content: center;
@@ -890,6 +901,21 @@ button { font-family: inherit; cursor: pointer; }
 }
 #hint-text { font-size: 0.9rem; line-height: 1.7; color: var(--text); margin-bottom: 14px; }
 #hint-text .hint-level { display: block; color: var(--accent); font-size: 0.65rem; letter-spacing: 0.25em; margin-bottom: 8px; }
+
+/* Narrow viewports: confirmed via real phone screenshots that #toast
+   (top:76px, ~80vw wide) and #hint-panel (top:76px, right-anchored,
+   300px wide) land in the same band and visually collide — on a phone
+   those widths cover nearly the whole screen, unlike the wide desktop
+   gap between a centered toast and a corner panel. #toast also
+   overlapped .btn-back (top:70px, left:24px) inside zoom views for the
+   same reason. Stack them: back-button row, then toast below it, then
+   the hint panel (which stays open, unlike a toast) further below with
+   room to spare, and let the hint panel span the width instead of
+   assuming a spare 300px corner exists. */
+@media (max-width: 480px) {
+  #toast { top: 118px; max-width: 88vw; }
+  #hint-panel { left: 12px; right: 12px; width: auto; top: 290px; }
+}
 
 /* ═══════════ ENDING ═══════════ */
 #ending {

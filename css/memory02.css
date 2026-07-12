@@ -378,6 +378,21 @@
   border-radius: 8px; padding: 12px 26px;
   animation: toastIn 0.4s var(--ease);
 }
+/* Confirmed via real phone screenshots this needed real thought: exit
+   signs are placed per-area with inline styles, not a shared rule, but
+   sampling every one across the codebase shows ~80% sit at a consistent
+   bottom:8-9% (of the scene), with a handful of area-specific exceptions
+   nearer the top (e.g. Ticket Hall's "Way Out"/"Platforms" reveal signs)
+   or lower (bottom:20-31%, rarer). Moving the caption to the top avoided
+   the common case but landed on those top exceptions instead — worse.
+   Staying bottom-anchored but clearing the dominant 8-9% band with real
+   margin is the better trade: right for the large majority of areas,
+   and even where a rarer exception still comes close, pointer-events is
+   off so it's never a functional blocker, only an occasional visual one. */
+@media (max-width: 480px) {
+  #m2-caption { bottom: 190px; max-width: 90vw; pointer-events: none; }
+}
+
 #m2 button { border: none; background: none; color: inherit; }
 #m2 button.st-exit { background: rgba(14, 18, 24, 0.72); border: 1px solid rgba(216, 151, 60, 0.35); }
 #m2 button.st-exit.locked { border-color: rgba(255, 255, 255, 0.12); }
