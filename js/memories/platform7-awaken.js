@@ -164,23 +164,23 @@ M2.render = function (a, v, d) {
   M2W.checkFinale(a);
 };
 
-// at State 4 the sealed doors acknowledge the player
-(() => {
-  const v0 = M2_AREAS.p7.views[0].items;
-  const door = v0.find(([c]) => c === "st-traindoor");
-  if (door) {
-    delete door[2].lockedExit;
-    door[2].lockedExitFn = () => M2S.stage() >= 4
-      ? "The doors are powered now. When you rest your palm on them they shiver, very slightly, like something deciding. Not yet. But no longer never."
-      : "The doors are sealed. Not locked — sealed. Whatever opens them, you don't have it yet.";
-  }
-})();
+/* the train boards automatically once the player chooses to approach the
+   yellow line and hears it arrive (platform7-lastservice.js /
+   M2W.checkFinale below) — this door is flavor-only right up to that
+   point, left at its base "sealed" state from platform7.js. */
 
 /* ═══════════ THE FINAL MOMENT ═══════════
-   Once everything works and no one has come:
-   a train, heard and never seen. */
+   Once every task is done and the player has chosen
+   to approach the yellow line: a train, heard — and,
+   per the redesign, never visually seen arriving.
+   The station fades to black at the sound of it, and
+   the next thing the player sees is the inside of a
+   carriage. The mystery of Platform 7 stays a
+   mystery; the "can't wait to see the next memory"
+   hook (Room 304) still lands via the boarding
+   sequence in platform7-finale.js, unchanged. */
 M2W.checkFinale = function (areaId) {
-  if (M2.s.trainHeard || !M2.s.ops.power) return;
+  if (M2.s.trainHeard || !M2M.allDone()) return;
   if (!["p1", "p2", "p7"].includes(areaId)) return;
   M2.s.trainHeard = true;
   M2.save();
@@ -204,21 +204,20 @@ M2W.checkFinale = function (areaId) {
     [20500, () => {
       const fade = document.createElement("div");
       fade.id = "m2-fade";
-      fade.innerHTML = `<p class="fade-line">For the first time since you arrived, the station is not the only thing making sound.<br><br>
-        <span style="letter-spacing:0.3em;font-style:normal;font-size:0.7rem;color:#8a93a3">PLATFORM 7 — TO BE CONTINUED</span></p>`;
+      fade.innerHTML = `<p class="fade-line">For the first time since you arrived, the station is not the only thing making sound.</p>`;
       $("m2").appendChild(fade);
       requestAnimationFrame(() => fade.classList.add("on"));
       Ambience.burst(60, 8, 0.06, 4);
-      M2Y.note("c-train", "I heard a train arrive. I never saw it. When the dark lifted, the tracks were empty and the board still said GONE.", true);
+      M2Y.note("c-train", "I heard the train arrive. By the time the dark lifted, I was already aboard.", true);
     }],
-    [29000, () => {
+    [26500, () => {
+      if (!M2.active) return;
+      M2.s.trainArrived = true;
+      M2.save();
+      $("m2").classList.add("arrived");
       const fade = $("m2-fade");
-      if (fade) {
-        fade.classList.remove("on");
-        setTimeout(() => fade.remove(), 4200);
-      }
-      Ambience.setWeather(0.04, 0.025);
-      setTimeout(() => M2.caption("The tracks are empty. The board still says GONE. But the air is still moving, the way it does when something has just passed — or just stopped pretending to be gone."), 4600);
+      if (fade) { fade.classList.remove("on"); setTimeout(() => fade.remove(), 1200); }
+      M2F.board();   // straight to boarding — no visual "train pulls in" beat
     }],
   ];
   seq.forEach(([t, fn]) => setTimeout(() => { if (M2.active) fn(); }, t));

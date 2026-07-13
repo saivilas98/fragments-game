@@ -196,12 +196,14 @@ m2Dress("tickethall", 0, [
   if (cart) cart[2].lore.push(
     L2217("The clock-in sheet again. IN: 18:00. The OUT column has the start of a numeral — a 2, half-formed. He was signing out. It was 22:17."));
 })();
-// PA console: the undelivered announcement
+// PA console: the undelivered announcement (fires once, shortly after
+// the player restores the announcement system — task 2)
 (() => {
-  const _pa = M2S.paConsole.bind(M2S);
-  M2S.paConsole = function () {
+  const _pa = M2M.paConsole.bind(M2M);
+  M2M.paConsole = function () {
+    const first = !M2.s.paOn;
     _pa();
-    if (M2.s.ops.pa && !M2.s.case.some((c) => c.id === "c-queue")) {
+    if (first && !M2.s.case.some((c) => c.id === "c-queue")) {
       setTimeout(() => {
         M2.caption("Below the schedule feed, one queued item the console never got to say: AUTOMATED ANNOUNCEMENT — 22:17 — HOLD. Undelivered. Held forever.");
         M2Y.mark2217();
@@ -224,8 +226,8 @@ m2Dress("control", 0, [
 m2Dress("tickethall", 0, [
   ["st-tape m2-lore", "left:22%;bottom:24%", { title: "A counter tape", tape: "tape-services" }],
 ]);
-m2Dress("tunnel", 0, [
-  ["st-tape m2-lore", "left:40%;bottom:30%", { title: "A tape by the phone", tape: "tape-emergency" }],
+m2Dress("control", 0, [
+  ["st-tape m2-lore", "left:20%;bottom:24%", { title: "A tape by the phone", tape: "tape-emergency" }],
 ]);
 const M2_TAPES = {
   "tape-master": ["STATION MASTER · PERSONAL DICTAPHONE · UNDATED", [
@@ -316,8 +318,8 @@ m2Dress("office", 0, [
     lore: ["A wristwatch in a presentation box: FOR 31 YEARS OF SERVICE. Never worn. The card underneath is signed by everyone except the man it was for — his line is blank, waiting for a retirement party that the station never got to.",
       L2217("The watch was never wound. It reads 22:17 anyway. You put the lid back on.")] }],
 ]);
-m2Dress("tunnel", 0, [
-  ["st-cup m2-lore", "right:34%;bottom:28%", { title: "A key on a nail",
+m2Dress("control", 0, [
+  ["st-cup m2-lore", "right:34%;bottom:22%", { title: "A key on a nail",
     lore: ["A single key hung on a nail, oiled and cared for, labeled in fading marker: LAMP ROOM. There is no lamp room on any map of this station. Keys outlive their doors. You know a room in an apartment that taught you that."] }],
 ]);
 
@@ -403,7 +405,7 @@ M2.onFirstVisit = function (areaId) {
   if (areaId === "lostfound") {
     M2Y.flash("fl-lf", "fb-cake", "A child's laugh, one candle's worth of light, gone before the wish.", 3200);
   }
-  if (areaId === "tunnel") {
+  if (areaId === "control") {
     M2Y.flash("fl-tunnel", "fb-rain", "Rain on a street you know. Two directions, walked once each. A voice, distant, blurred by years: “Wait—”", 4200);
   }
 };

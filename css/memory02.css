@@ -1711,3 +1711,21 @@
 /* the inventory bar sits directly under the view dots' usual spot — lift
    them clear only once there's actually something carried to show */
 #m2.has-inv #m2-viewdots { bottom: 106px; }
+
+/* ═══ THE STATION IS UNSTABLE — atmospheric decay tiers ═══
+   Purely cosmetic (see js/memories/platform7-decay.js — no fail state,
+   nothing here ever blocks completing the memory). Tier 1: things get a
+   little less steady. Tier 2: adds faint fracture lines across the scene.
+   One-shot lamp dips reuse the existing lampFlick keyframe instead of a
+   new animation. */
+#m2.m2decay-1::after { background: rgba(4, 6, 10, 0.16); }
+#m2.m2decay-2::after { background: rgba(4, 6, 10, 0.22); }
+#m2.m2decay-2::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 15;
+  background:
+    linear-gradient(102deg, transparent 38%, rgba(255, 255, 255, 0.05) 38.3%, transparent 38.6%),
+    linear-gradient(74deg, transparent 61%, rgba(255, 255, 255, 0.04) 61.4%, transparent 61.7%),
+    linear-gradient(115deg, transparent 82%, rgba(255, 255, 255, 0.035) 82.3%, transparent 82.6%);
+  opacity: 0.8;
+}
+.decay-flicker { animation: lampFlick 0.9s steps(1) 1; }

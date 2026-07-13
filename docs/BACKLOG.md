@@ -31,15 +31,14 @@ deleting it, so the history stays visible.
   contract every memory (and the Void) pushes into. Tangled up with the
   architecture-reconciliation decision above — should be solved together,
   not separately.
-- **`M2_MISSIONS` is defined once and then rewritten twice** —
-  `platform7-missions.js` defines the base 3-mission list, then
-  `platform7-generators.js` `.splice()`s missions 2–3 into 4 differently-
-  scoped missions (adding the whole generator-restoration wing), then
-  `platform7-operations.js` mutates mission 3's fields again in place.
-  Found directly while playtesting: reading only `platform7-operations.js`
-  gives a materially wrong picture of what the player actually needs to do.
-  Same root cause as the `M2.render` entry above — would be solved by the
-  same hook-registry fix.
+- **`M2.render`-style reassignment is still a hand-rolled decorator with
+  no central registry** — the Memory 02 redesign (2026-07-13, see Resolved)
+  removed the worst instance of this pattern's fallout (`M2_MISSIONS` no
+  longer gets rewritten twice by two other files — it's now defined once,
+  in `platform7-missions.js`, and owns the whole task list), but the
+  underlying `const _prev = M2.render.bind(M2); M2.render = function...`
+  wrapping chain is still how every file hooks in. Still tangled up with
+  the architecture-reconciliation decision above.
 
 ### Content / pacing (found during a full playtest, 2026-07-12)
 - **Memory 02's opening cinematic replayed on every fresh page load**
@@ -69,12 +68,38 @@ deleting it, so the history stays visible.
 ### Housekeeping
 - Everything through "mobile overlap fix" (toast, hint panel,
   controls-strip, captions) has been committed and deployed to
-  production. **The breakpoint range correction** (top of Resolved,
-  most recent) is still holding uncommitted, per standing instruction.
+  production. **The Memory 02 redesign and the breakpoint range
+  correction** (top of Resolved, most recent) are still holding
+  uncommitted, per standing instruction.
 
 ---
 
 ## Resolved
+
+- **Memory 02 ("Platform 7") was too complex too early — full redesign,
+  2026-07-13.** Playtesting feedback: players got lost in interlocking
+  puzzle logic (a 5-area generator-restoration wing gated behind a
+  blueprint → cable-splice → hand-crank → fuse-cage → ordered-lever chain,
+  plus a separate ticket/signal mission chain) and some dropped off before
+  finishing. Redesigned around 5 clear, independently-rewarding tasks
+  (restore power, restart announcements, repair the clock, light the
+  platform, unlock the gate), each with its own 3-tier plain-language hint
+  ladder, a clear opening objective ("The station is fading. Bring it back
+  to life before it disappears."), and an atmosphere-only decay timer
+  (flicker/static/cracks — never blocks or fails). Deleted the entire
+  generator wing (`platform7-generators.js`) and the maintenance tunnel;
+  cut 17 areas down to 11. Story, atmosphere, and the strong ending beats
+  (train-heard cinematic, 4-carriage boarding sequence, Room 304 reveal)
+  preserved verbatim — only the *visual* train-arrival beat (headlights,
+  doors opening) was cut, replaced with a fade-to-black that flows straight
+  into boarding. Full Playwright playthrough of the new critical path
+  (desktop + mobile) confirmed zero console errors end-to-end. One real
+  bug surfaced only by that playthrough, not by code review: `js/core/
+  onboarding.js`'s map-log builder (`obLog02`) still referenced the old
+  `s.ops.pa` / `s.mainPower` fields the redesign removed, throwing on every
+  map open — outside the `platform7*.js` glob the rest of the sweep
+  covered, so it was missed by grep-based verification alone and only
+  caught by actually opening the map in a browser.
 
 - **The previous mobile overlap fix didn't actually cover most of the
   affected width range.** Reported directly by the player ("things are

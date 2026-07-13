@@ -687,11 +687,14 @@
 <script src="js/memories/platform7.js"></script>
 <script src="js/memories/platform7-art.js"></script>
 <script src="js/memories/platform7-systems.js"></script>
-<script src="js/memories/platform7-story.js"></script>
 <script src="js/memories/platform7-awaken.js"></script>
 <script src="js/memories/platform7-finale.js"></script>
+<script src="js/memories/platform7-decay.js"></script>
 <script src="js/memories/platform7-missions.js"></script>
-<script src="js/memories/platform7-generators.js"></script>
+<!-- story.js wraps M2M.paConsole (task 2's PA switch), so it must load
+     after missions.js now — it used to wrap M2S.paConsole, defined
+     earlier, before the redesign moved that mechanic. -->
+<script src="js/memories/platform7-story.js"></script>
 <script src="js/memories/platform7-operations.js"></script>
 <script src="js/memories/platform7-crossing.js"></script>
 <script src="js/memories/platform7-lastservice.js"></script>

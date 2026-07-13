@@ -10,7 +10,6 @@
 "use strict";
 
 const M2F = {
-  arriving: false,
   carriage: 0,
   sat: false, envelopeRead: false, waitedVoice: false,
   motionGain: null, clackTimer: null,
@@ -34,70 +33,20 @@ M2S.boardRows = function () {
   return _m2fRows();
 };
 
-/* ═══════════ THE ARRIVAL ═══════════ */
+/* ═══════════ THE ARRIVAL ═══════════
+   REDESIGNED (playtesting feedback): the visual
+   "train pulls in, headlights, doors open" cinematic
+   is cut per the approved ending redesign — the
+   player hears the train (platform7-awaken.js) and
+   the station fades to black straight into boarding.
+   M2.s.trainArrived is still set (by
+   platform7-awaken.js, right before it calls
+   M2F.board() directly) since a few other files key
+   visual/board state off it. */
 const _m2fRender = M2.render.bind(M2);
 M2.render = function (a, v, d) {
   _m2fRender(a, v, d);
   $("m2").classList.toggle("arrived", M2.s.trainArrived);
-  if (a === "p7" && v === 0 && M2.s.trainHeard && !M2.s.trainArrived && !M2F.arriving) {
-    M2F.arrive();
-  }
-};
-
-M2F.arrive = function () {
-  this.arriving = true;
-  const scene = $("m2-stage").lastElementChild;
-  const light = document.createElement("div");
-  light.className = "st-headlight";
-  scene.appendChild(light);
-  const seq = [
-    [2500, () => {
-      light.classList.add("coming");
-      Ambience.burst(80, 6, 0.05, 3);
-      M2.caption("Headlights, far down the line. Two small suns in the dark, taking their time.");
-    }],
-    [9000, () => {
-      Sound.tone(1600, 260, 3.6, "sawtooth", 0.03);
-      Ambience.burst(110, 4, 0.1, 1.2);
-      Ambience.gust();
-      M2.caption("Sound arrives second: rails, brakes, the deep patient weight of it. The waiting train's own lights stir, as if woken by family.");
-    }],
-    [15500, () => {
-      if (!M2.active) return;
-      M2.s.trainArrived = true;
-      M2.save();
-      $("m2").classList.add("arrived");
-      Sound.tone(740, 740, 0.22, "sine", 0.07);
-      Sound.tone(932, 932, 0.3, "sine", 0.07, 0.26); // door chime, major third
-      Ambience.burst(400, 1, 0.05, 0.1);
-      M2.caption("The doors open — all of them, the whole length of the platform, one soft breath of warm light.");
-      M2F.rebindDoor();
-    }],
-    [21000, () => {
-      if (!M2.active) return;
-      M2.caption("No one exits. No one enters. The train waits, doors open, holding its light out to an empty platform. It is the most patient thing you have ever seen.");
-      M2Y.note("c-arrival", "The 22:17 is boarding. It arrived with no one aboard and it is in no hurry. It is waiting for exactly one passenger.", true);
-    }],
-  ];
-  seq.forEach(([t, fn]) => setTimeout(() => { if (M2.active) fn(); }, t));
-};
-
-M2F.rebindDoor = function () {
-  const door = M2_AREAS.p7.views[0].items.find(([c]) => c.startsWith("st-traindoor"));
-  if (door) {
-    door[2].title = "Board the 22:17";
-    door[2].lockedExitFn = () => { M2F.board(); return ""; };
-  }
-  // refresh the live element if we're standing there
-  if (M2.areaId === "p7" && M2.viewIdx === 0) {
-    const el = document.querySelector("#m2-stage .st-traindoor");
-    if (el) {
-      el.title = "Board the 22:17";
-      const clone = el.cloneNode(true);
-      el.replaceWith(clone);
-      clone.addEventListener("click", () => M2F.board());
-    }
-  }
 };
 
 /* ═══════════ BOARDING & CARRIAGES ═══════════ */
@@ -387,8 +336,16 @@ M2.render = function (a, v, d) {
   if (!$("m2-train")) show($("m2-viewdots"));
 };
 
-/* re-entering a finished memory: the door still offers the ride */
-if (M2.s.trainArrived) M2F.rebindDoor();
+/* safety net: a player who quit mid-cinematic (heard the train, never
+   finished boarding) resumes straight back into boarding rather than a
+   stuck state — checkFinale won't re-fire once trainHeard is already true. */
+if (M2.s.trainHeard && !M2.s.trainArrived && !M2.s.finaleDone) {
+  const _m2fStart = M2.start.bind(M2);
+  M2.start = function () {
+    _m2fStart();
+    setTimeout(() => { if (M2.active) M2F.board(); }, 1500);
+  };
+}
 
 /* Room 304 stays revealed across sessions */
 if (Fragments.hasFlag("saw_room_304")) {

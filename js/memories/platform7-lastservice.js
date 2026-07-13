@@ -1,10 +1,13 @@
 /* ═══════════════════════════════════════════════
-   MEMORY 02 — SPRINT 5 LAYER: THE LAST SERVICE
-   The train now arrives only when the player,
-   with every mandatory objective complete, walks
-   to the yellow line on Platform 7 on purpose.
-   Adds the ARRIVING board state and the expanded
-   completion screen. Loads last.
+   MEMORY 02 — THE LAST SERVICE
+   REDESIGNED (playtesting feedback): ready() now
+   checks the 5 new tasks (via M2M.allDone()) plus
+   the journal, instead of the old
+   ops.power/ops.signals flag pair. The train still
+   only arrives when the player deliberately walks to
+   the yellow line — rewarding intentional action, not
+   an automatic trigger.
+   Loads last among the M2 content files.
    ═══════════════════════════════════════════════ */
 
 "use strict";
@@ -16,13 +19,12 @@ const M2L = {
     M2.save();
   },
   ready() {
-    return M2.s.ops.power && M2.s.ops.signals && M2.s.journalRead &&
-      (M2.s.visited.includes("conductor") || M2.s.finaleDone);
+    return M2M.allDone() && M2.s.journalRead;
   },
 };
 M2L.init();
 
-/* ── the train never triggers automatically anymore ── */
+/* ── the train never triggers automatically ── */
 const _m2lFinale = M2W.checkFinale.bind(M2W);
 M2W.checkFinale = function (areaId) {
   if (!M2.s.approached) return;   // reward intentional action only
@@ -43,21 +45,14 @@ M2L.approach = function () {
     Sound.page();
     const m = M2M.current();
     M2.caption("You stand at the yellow line a moment. The tracks are quiet. Not yet — the station isn't finished being given back." +
-      (m ? ` (${m.name}.)` : ""));
+      (m ? ` (${m.name}.)` : !M2.s.journalRead ? " (The Conductor's Journal, still unread.)" : ""));
     return;
   }
   M2.s.approached = true;
   M2.save();
   M2.caption("You step up to the yellow line — deliberately, both feet, the way you never let yourself before — and you wait. On purpose. For the first time in two memories, you are early.");
   M2Y.note("c-yellowline", "I walked to the yellow line and waited. Every system I restored is running at my back. Whatever comes next, I asked for it.", true);
-  M2S.refreshWorld();
-  setTimeout(() => { if (M2.active) M2W.checkFinale("p7"); }, 5200);
-  // after the heard-train fade lifts, the arrival begins without needing to walk away
-  setTimeout(() => {
-    if (M2.active && M2.areaId === "p7" && M2.s.trainHeard && !M2.s.trainArrived) {
-      M2.render("p7", 0);
-    }
-  }, 52000);
+  setTimeout(() => { if (M2.active) M2W.checkFinale("p7"); }, 3000);
 };
 
 /* ── boards know the moment ── */
@@ -93,16 +88,15 @@ M2F.complete = function () {
   if (!ov) return;
   const s = M2.s;
   // extra stats
-  const systems = [s.emLight, s.mainPower, s.clockFound, s.ops.validated,
-    s.ops.signals, s.ops.pa, s.verified, s.ops.power].filter(Boolean).length;
+  const systems = [s.emLight, s.paOn, s.clockFound, s.platformLit, s.gateOpen].filter(Boolean).length;
   const sides = [s.sidePhone, s.sideKiosk, s.sideDb].filter(Boolean).length;
   const frags = [s.journalRead, ...(s.tapes || []), ...(s.cams || [])].filter(Boolean).length;
   const doneCount = Math.min(s.tokens.length, 14) + (s.tapes || []).length + (s.cams || []).length +
     sides + (s.journalRead ? 1 : 0) + s.visited.length;
-  const pct = Math.min(100, Math.round((doneCount / 44) * 100));
+  const pct = Math.min(100, Math.round((doneCount / 42) * 100));
   const grid = ov.querySelector(".m2c-stats");
   if (grid) {
-    [["Systems restored", systems + " / 8"],
+    [["Systems restored", systems + " / 5"],
      ["Side missions", sides + " / 3"],
      ["Story fragments", frags],
      ["Completion", pct + "%"]].forEach(([k, v]) => {

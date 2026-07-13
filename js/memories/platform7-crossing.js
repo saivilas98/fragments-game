@@ -1,9 +1,18 @@
 /* ═══════════════════════════════════════════════
-   MEMORY 02 — SPRINT 4 LAYER: CROSSING TO P7
-   The Conductor's Office + journal, Platform 7's
-   frozen-pristine state, the immovable clock, the
-   hush, the clear Last Announcement, and the
-   mission split (Reach P7 / Board the Last Train).
+   MEMORY 02 — THE CONDUCTOR'S OFFICE
+   REDESIGNED (playtesting feedback): the journal is
+   still required reading (core narrative, unchanged
+   per the brief), but it's no longer gated behind a
+   `verified` self-test that no longer exists. The
+   office door now opens once any 2 of the 5 tasks
+   are done — early enough that it reads as an
+   optional detour you stumble into mid-way, not a
+   reward bolted onto the very end. The Last
+   Announcement beat is unchanged prose-wise, but now
+   fires directly from Task 2 ("Restart the
+   announcement system") instead of a rare late-game
+   trigger behind the old signal chain — it's the
+   task's actual payoff.
    Loads after platform7-operations.js.
    ═══════════════════════════════════════════════ */
 
@@ -11,49 +20,16 @@
 
 const M2C = {
   init() {
-    const d = { journalRead: false, hushed: false, lastAnnounced: false };
+    const d = { journalRead: false, hushed: false };
     for (const k in d) if (M2.s[k] === undefined) M2.s[k] = d[k];
     if (M2.s.finaleDone && !M2.s.journalRead) M2.s.journalRead = true; // grandfather
     M2.save();
   },
+  tasksDoneCount() {
+    return M2_MISSIONS.filter((m) => m.objs.every((o) => o.done())).length;
+  },
 };
 M2C.init();
-
-/* ═══════════ MISSION SPLIT ═══════════ */
-(() => {
-  const idx = M2_MISSIONS.findIndex((m) => m.id === "m4");
-  if (idx === -1) return;
-  M2_MISSIONS.splice(idx, 1,
-    { id: "m4", name: "Reach Platform 7",
-      objs: [
-        { t: "Find a safe route across the tracks", done: () => M2.s.ops.signals },
-        { t: "Enter the Conductor's Office", done: () => M2.s.visited.includes("conductor") || M2.s.finaleDone },
-        { t: "Recover the Conductor's Log", done: () => M2.s.journalRead },
-        { t: "Restore train service", done: () => M2.s.ops.power },
-      ],
-      hint: () => !M2.s.ops.signals
-        ? "Nobody walks live tracks. The signal frame routes the maintenance siding — set the points per the office diagram and the crossing is protected."
-        : !M2.s.visited.includes("conductor")
-          ? "Since the self-test flagged Platform 7, a door at the platform's end reads CONDUCTOR. The interlock released it. It's been waiting to be noticed."
-          : !M2.s.journalRead
-            ? "The conductor kept a journal. Red cover, desk drawer, the office. Logs outlast the people who keep them — that's the whole point of logs."
-            : "Traction latches on shore supply — after 21:00, says the tunnel console. Set the clock, throw the breakers, give the platform its train back.",
-      complete: "RECOVERED — Platform 7 stands ready: signals green, boards live, one service inbound." },
-    { id: "m5", name: "Board the Last Train",
-      objs: [
-        { t: "Hear it", done: () => M2.s.trainHeard },
-        { t: "Meet it", done: () => M2.s.trainArrived },
-        { t: "Board it", done: () => M2.s.finaleDone },
-      ],
-      hint: () => "The boards say SERVICE READY. Platform 7. It has waited this long — it will wait for you to be ready too.",
-      complete: null },
-  );
-  // renormalize announcements after the split
-  let done = 0;
-  for (const m of M2_MISSIONS) { if (m.objs.every((o) => o.done())) done++; else break; }
-  if (M2.s.missionSeen > done || M2.s.finaleDone) M2.s.missionSeen = done;
-  M2.save();
-})();
 
 /* ═══════════ THE CONDUCTOR'S OFFICE ═══════════ */
 M2_AREAS.conductor = {
@@ -88,11 +64,11 @@ M2_AREAS.conductor = {
   ],
 };
 
-/* the door appears at the platform's end once operations are verified */
+/* the door appears at the platform's end once 2 of the 5 tasks are done */
 m2Dress("p7", 0, [
   ["st-exit", "left:24%;bottom:9%", { label: "Conductor's Office →", exit: "conductor",
-    lockedExitFn: () => M2.s.verified || M2.s.finaleDone ? null
-      : "A narrow door at the platform's end: CONDUCTOR. Held by the station interlock — it releases only for verified operations. The self-test would know." }],
+    lockedExitFn: () => M2C.tasksDoneCount() >= 2 || M2.s.finaleDone ? null
+      : "A narrow door at the platform's end: CONDUCTOR. Not locked, exactly — more like it hasn't decided you're staff yet. Give the station a little more of yourself first." }],
 ]);
 
 /* ── Platform 7 props: someone was expected ── */
@@ -113,7 +89,7 @@ m2Dress("p7", 0, [
 (() => {
   const clk = M2_AREAS.p7.views[0].items.find(([, , o]) => o && o.title === "Platform clock");
   if (clk) clk[2].lore.unshift(() =>
-    M2.s.mainPower
+    M2.s.emLight
       ? "Every restored clock in Northgate is running now — you can hear them if you stand still. This one reads 22:17. The master clock has no authority here, and both of you know it."
       : "22:17. Whatever the station's other clocks decide to believe, this one has already decided.");
 })();
@@ -140,15 +116,17 @@ M2C.readJournal = function () {
   if (first) {
     M2Y.mark2217();
     M2Y.note("c-journal", "The Conductor's Journal: she waited past the last train, and the conductor kept the station open around her. The final entry cuts off mid-word at 22:17 — and every page after has been removed with a blade.", true);
-    M2S.log("CONDUCTOR'S LOG RECOVERED — final entry 14 OCT, ends mid-word.");
     setTimeout(() => M2M.check(), 1200);
-    setTimeout(() => M2C.hush(), 9000);
   }
 };
 
-/* ═══════════ THE HUSH ═══════════ */
+/* ═══════════ THE HUSH ═══════════
+   A quiet, station-wide mood shift — no longer
+   gated behind the cut self-test, just a one-time
+   atmospheric beat once the player has properly
+   arrived (visited the office). */
 M2C.hush = function () {
-  if (M2.s.hushed || !M2.s.verified) return;
+  if (M2.s.hushed) return;
   M2.s.hushed = true;
   M2.save();
   $("m2").classList.add("hushed");
@@ -163,23 +141,19 @@ M2W.announce = function () { if (!M2.s.hushed) _m2cAnnounce(); };
 const _m2cRadio = M2O.radio.bind(M2O);
 M2O.radio = function () { if (!M2.s.hushed) _m2cRadio(); };
 
-/* ═══════════ THE LAST ANNOUNCEMENT ═══════════ */
-const _m2cFinale = M2W.checkFinale.bind(M2W);
-M2W.checkFinale = function (areaId) {
-  if (M2.s.trainHeard || !M2.s.ops.power) return;
-  if (!["p1", "p2", "p7"].includes(areaId)) return;
-  if (!M2.s.lastAnnounced) {
-    M2.s.lastAnnounced = true;
-    M2.save();
-    M2C.hush();
-    // for the first time, the tannoy is perfectly clear
-    setTimeout(() => M2S.chime(), 1500);
-    setTimeout(() => M2.caption("A voice — and for the first time in this entire station, it is perfectly clear: “The final service is now arriving…”"), 3000);
-    setTimeout(() => M2.caption("“…Platform 7.” No destination. No train number. No time. And then nothing at all."), 7600);
-    setTimeout(() => { if (M2.active) _m2cFinale(areaId); }, 11500);
-    return;
-  }
-  _m2cFinale(areaId);
+/* ═══════════ THE LAST ANNOUNCEMENT ═══════════
+   Now the direct, immediate payoff for Task 2
+   ("Restart the announcement system") — called from
+   M2M.paConsole() the moment the switch is thrown,
+   instead of a rare trigger buried behind the old
+   signal chain. Still only plays once. */
+M2C.lastAnnouncement = function () {
+  if (M2.s.lastAnnounced) return;
+  M2.s.lastAnnounced = true;
+  M2.save();
+  setTimeout(() => M2S.chime(), 1500);
+  setTimeout(() => M2.caption("A voice — and for the first time in this entire station, it is perfectly clear: “The final service is now arriving…”"), 3000);
+  setTimeout(() => M2.caption("“…Platform 7.” No destination. No train number. No time. And then nothing at all."), 7600);
 };
 
 /* ═══════════ INTEGRATION ═══════════ */
@@ -188,7 +162,7 @@ M2.render = function (a, v, d) {
   _m2cRender(a, v, d);
   const scene = $("m2-stage").lastElementChild;
   if (!scene) return;
-  if (a === "p7" && (M2.s.verified || M2.s.finaleDone)) scene.classList.add("m2-pristine");
+  if (a === "p7" && (M2.s.gateOpen || M2.s.finaleDone)) scene.classList.add("m2-pristine");
   $("m2").classList.toggle("hushed", !!M2.s.hushed);
   const view = M2_AREAS[a] && M2_AREAS[a].views[v];
   if (view && view.items.some(([, , o]) => o && o.journal)) {
@@ -200,6 +174,9 @@ M2.render = function (a, v, d) {
 const _m2cFirst = M2.onFirstVisit.bind(M2);
 M2.onFirstVisit = function (a) {
   _m2cFirst(a);
-  if (a === "conductor") setTimeout(() =>
-    M2.caption("The Conductor's Office. Small, warm-colored, and arranged like a held pose — the room of a man who stepped out to check on a passenger and meant to come straight back."), 800);
+  if (a === "conductor") {
+    setTimeout(() =>
+      M2.caption("The Conductor's Office. Small, warm-colored, and arranged like a held pose — the room of a man who stepped out to check on a passenger and meant to come straight back."), 800);
+    setTimeout(() => M2C.hush(), 9000);
+  }
 };

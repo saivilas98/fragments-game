@@ -9,6 +9,19 @@
 
 "use strict";
 
+/* The redesign (playtesting feedback: too complex too early) replaced
+   the generator wing / ticket-signal chain with 5 simple tasks — an
+   in-progress save from before this change carries fields (ops, sigCode,
+   mainPower, verified, breakers) that no longer mean anything and don't
+   map onto the new task list. Rather than half-apply an incompatible
+   shape, detect it and reset cleanly, same spirit as the fragments_*
+   key-migration's "don't guess, start clean" fallback. */
+function m2LoadSave() {
+  const raw = loadJSON("fragments_m02_v1", {});
+  const stale = raw && (raw.ops || raw.sigCode || raw.mainPower !== undefined || raw.verified !== undefined);
+  return stale ? {} : raw;
+}
+
 const M2 = {
   KEY: "fragments_m02_v1",
   active: false,
@@ -19,7 +32,7 @@ const M2 = {
   humGain: null,
   s: Object.assign(
     { visited: [], tokens: [], loreSeen: 0 },
-    loadJSON("fragments_m02_v1", {})
+    m2LoadSave()
   ),
   save() { localStorage.setItem(this.KEY, JSON.stringify(this.s)); },
 
@@ -252,11 +265,8 @@ const M2_AREAS = {
         ["st-track", ""], ["st-edge", ""],
         ["st-arch", "", { title: "The tunnel",
           lore: ["The tunnel mouth breathes cold air in slow intervals. Stations are the only buildings with lungs.",
-                 "Wind, water, distance. Every sound the tunnel makes is a kind of leaving."] }],
-        ["st-gate", "", { title: "Maintenance gate",
-          lockedExitFn: () => M2.phase() < 2
-            ? "A maintenance gate, bolted. The bolt is electric — dead, like everything else here. Something would have to wake the station first."
-            : null, exit: "tunnel", label: "" }],
+                 "Wind, water, distance. Every sound the tunnel makes is a kind of leaving.",
+                 "A gate bars it, bolted for maintenance access only. Whatever is down there belongs to some other memory, not this one."] }],
         ["st-sodium", "right:20%;top:0"],
         ["st-cabinet", "right:10%;bottom:30%", { title: "Electrical cabinet",
           lore: [M2_LINE("An electrical cabinet, humming faintly even with the power down. Something in the station never fully sleeps.", "Humming properly now. The station's pulse, restored."),
@@ -313,24 +323,6 @@ const M2_AREAS = {
           lore: ["The master clock. The one that tells all the others what to believe."] }],
         ["st-token", "left:46%;bottom:26%", { token: "t10", title: "Something glints" }],
         ["st-exit", "left:6%;bottom:9%", { exit: "office", label: "← Office" }],
-      ]},
-    ],
-  },
-
-  tunnel: {
-    name: "MAINTENANCE TUNNEL", prereq: "control",
-    views: [
-      { bg: "m2bg-tunnel", items: [
-        ["st-arch", "", { title: "The tunnel",
-          lore: ["Beyond the gate the dark is layered — dark in front of darker in front of darkest. The station keeps its oldest silence down here.",
-                 "Water somewhere, finding its patient way down. It has all the time you don't."] }],
-        ["st-drippool", "left:34%;bottom:16%"],
-        ["st-drippool", "left:56%;bottom:12%"],
-        ["st-extinguisher", "left:16%;bottom:34%", { title: "Fire point",
-          lore: ["A fire point with everything present and correct. Down here, readiness outlived purpose."] }],
-        ["st-lamp flicker", "left:38%;top:14%;width:160px"],
-        ["st-exit", "left:6%;bottom:9%", { exit: "p7", label: "← Platform 7" }],
-        ["st-exit", "left:50%;bottom:22%;transform:translateX(-50%)", { label: "Deeper ↓", lockedExit: "The walkway continues into the dark. Not yet. Whatever is down there belongs to a later part of this memory." }],
       ]},
     ],
   },
@@ -525,7 +517,7 @@ M2.toggleMap = function () {
   const existing = $("m2-map");
   if (existing) { existing.remove(); return; }
   Sound.page();
-  const order = ["entrance", "tickethall", "waiting", "lostfound", "p1", "p2", "p7", "office", "control", "tunnel"];
+  const order = ["entrance", "tickethall", "waiting", "lostfound", "p1", "p2", "p7", "conductor", "office", "archive", "control"];
   const ov = document.createElement("div");
   ov.id = "m2-map";
   ov.innerHTML = `<div class="m2-map-panel"><h3>NORTHGATE — STATION DIRECTORY</h3>` +
