@@ -114,6 +114,7 @@ M2M.check = function () {
       Sound.fanfare();
       setTimeout(() => M2.caption(done.complete), 800);
       if (next) setTimeout(() => M2.caption(`STILL UNRECOVERED — ${next.name}.`), 5200);
+      else setTimeout(() => M2.caption("Every system in the station is running. Walk to the yellow line at the end of Platform 7."), 5200);
     }
   }
 };
@@ -139,8 +140,11 @@ M2M.hint = function () {
   const m = this.current();
   Sound.page();
   if (!m) {
+    const note = M2.s.trainHeard
+      ? "Nothing left to fix. Some things you don't fix; you just keep them company until the train comes."
+      : "Everything's fixed. All that's left is to go stand at the yellow line, at the end of Platform 7, and let the train find you.";
     M2S.panel("", "FOUND TUCKED BEHIND THE NEAREST PANEL",
-      `<div class="m2-hintnote">Nothing left to fix. Some things you don't fix; you just keep them company until the train comes.<span class="sig">— M., maintenance</span></div>`);
+      `<div class="m2-hintnote">${note}<span class="sig">— M., maintenance</span></div>`);
     return;
   }
   const opened = M2.s.hintLevel[m.id] || 0;
@@ -173,10 +177,6 @@ m2Dress("entrance", 1, [
 m2Dress("waiting", 0, [
   ["st-emcab m2-lore", "left:13%;bottom:26%", { title: "Emergency electrical cabinet", emcab: true }],
 ]);
-// the sign the emergency light reveals (visible once power's on)
-m2Dress("p7", 0, [
-  ["st-sign amber need-em", "right:8%;top:34%", { text: "STATION OPERATIONS →" }],
-]);
 
 M2M.pickupLines = {
   mkey: "A maintenance key on a worn fob, stamped M-7, left by the bin like someone knew the next shift would need it.",
@@ -205,7 +205,7 @@ M2M.emergencyCabinet = function () {
     Ambience.burst(300, 1.5, 0.05, 0.3);
     $("m2").classList.add("emlight");
     M2.caption("The backup breaker bites. Down the halls, lamp after lamp shoulders awake — not bright, but enough. Enough to see how much station there is.");
-    M2Y.note("c-emlight", "Emergency lighting restored. In the new half-light, a sign I never saw before: STATION OPERATIONS.", false);
+    M2Y.note("c-emlight", "Emergency lighting restored. Lamp after lamp, the station's halls come back out of the dark.", false);
     setTimeout(() => M2M.check(), 1200);
     setTimeout(() => M2S.refreshWorld(), 100);
   });
@@ -232,9 +232,12 @@ M2M.paConsole = function () {
   setTimeout(() => M2M.check(), 1400);
 };
 
-/* ═══════════ TASK 4: ACTIVATE PLATFORM LIGHTING ═══════════ */
+/* ═══════════ TASK 4: ACTIVATE PLATFORM LIGHTING ═══════════
+   Kept off the right side deliberately — that's the train silhouette's
+   footprint (right:-4% to width:70%, bottom:18% to bottom:60%), and the
+   switch used to sit right on top of it. */
 m2Dress("p7", 0, [
-  ["st-cabinet sys-platformlight m2-lore", "right:10%;bottom:30%", { title: "Platform lighting switch" }],
+  ["st-cabinet sys-platformlight m2-lore", "left:4%;top:42%", { title: "Platform lighting switch" }],
 ]);
 M2M.platformLight = function () {
   if (M2.s.platformLit) {
@@ -252,9 +255,13 @@ M2M.platformLight = function () {
   setTimeout(() => M2M.check(), 1200);
 };
 
-/* ═══════════ TASK 5: UNLOCK THE PLATFORM GATE ═══════════ */
+/* ═══════════ TASK 5: UNLOCK THE PLATFORM GATE ═══════════
+   .st-gatebox is a small dedicated prop, not the big barred .st-gate
+   silhouette (that class belongs to the tunnel elsewhere and is far too
+   large for a single clickable mechanism — reusing it here caused the
+   platform to render giant overlapping bars over the props/exit). */
 m2Dress("p7", 0, [
-  ["st-gate sys-gate m2-lore", "left:36%;bottom:9%", { title: "Platform gate mechanism" }],
+  ["st-gatebox sys-gate m2-lore", "left:46%;bottom:11%", { title: "Platform gate mechanism" }],
 ]);
 M2M.platformGate = function () {
   if (M2.s.gateOpen) {
@@ -288,7 +295,8 @@ M2M.statusRows = function () {
     ["STATION CLOCK", s.clockFound ? ["green", "Running"] : ["red", "Stopped"]],
     ["PLATFORM 7 LIGHTING", s.platformLit ? ["green", "Lit"] : ["red", "Dark"]],
     ["PLATFORM GATE", s.gateOpen ? ["green", "Open"] : ["red", "Locked"]],
-    ["TRAIN SERVICE", s.trainArrived ? ["green", "Boarding"] : s.trainHeard ? ["amber", "Inbound"] : ["red", "Suspended"]],
+    ["TRAIN SERVICE", s.trainArrived ? ["green", "Boarding"] : s.trainHeard ? ["amber", "Inbound"] :
+      M2M.allDone() ? ["amber", "Awaiting departure — go to the yellow line"] : ["red", "Suspended"]],
   ];
   return `<div class="m2-status">` + rows.map(([k, [c, v]]) =>
     `<div class="m2-status-row">${dot(c)}${k}<span class="sval">${v}</span></div>`).join("") + `</div>`;
@@ -367,7 +375,9 @@ M2.toggleMap = function () {
       ? `<p class="m2-mission-name">${cur.name}</p>` +
         cur.objs.map((o) => `<div class="m2-obj${o.done() ? " done" : ""}">
           <span class="box">${o.done() ? "[x]" : "[ ]"}</span>${o.t}</div>`).join("")
-      : `<p class="m2-mission-name">This memory has given all it can.</p>`) +
+      : `<p class="m2-mission-name">All five systems recovered.</p>
+         <div class="m2-obj${M2.s.trainHeard ? " done" : ""}">
+           <span class="box">${M2.s.trainHeard ? "[x]" : "[ ]"}</span>Walk to the yellow line at the end of Platform 7</div>`) +
     `<div class="m2-mission-divider"></div>
      <p class="m2-mission-head" style="color:#d8973c">STATION STATUS</p>` +
     M2M.statusRows() +

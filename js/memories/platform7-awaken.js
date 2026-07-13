@@ -48,7 +48,6 @@ m2Dress("p7", 0, [
   ["st-edgelights need-s3", ""],
   ["st-lineend", ""],
   ["st-rainbeyond", ""],
-  ["st-board main need-s3", "left:50%;top:30%;transform:translateX(-50%) scale(0.8)", { board: true }],
   ["st-fog need-s4", "bottom:20%"],
   ["st-steamjet need-s4", "right:30%;bottom:32%"],
 ]);

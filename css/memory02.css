@@ -238,6 +238,17 @@
 .st-cabinet::before { content: ""; position: absolute; left: 46%; top: 10%; bottom: 10%; width: 4px; background: #262c33; }
 .st-cabinet::after { content: "⚡"; position: absolute; left: 12%; top: 30%; font-size: 1rem; color: #d8b93c; opacity: 0.8; }
 
+/* small gate-release mechanism box (task 5) — deliberately compact so it
+   reads as a single interactive prop, not the large barred .st-gate
+   silhouette (that class is the tunnel's own visual, much bigger). */
+.st-gatebox { position: absolute; width: 70px; height: 110px; bottom: 9%;
+  background: linear-gradient(150deg, #4a4038, #2e2620); border-radius: 4px;
+  border: 2px solid #5c5040; }
+.st-gatebox::before { content: ""; position: absolute; left: 50%; top: 18%; bottom: 30%; width: 6px;
+  transform: translateX(-50%); background: #201a15; border-radius: 3px; }
+.st-gatebox::after { content: ""; position: absolute; left: 50%; top: 20%; width: 22px; height: 22px;
+  transform: translateX(-50%); border-radius: 50%; background: #d8973c; opacity: 0.85; }
+
 /* track + platform edge */
 .st-track {
   position: absolute; left: 0; right: 0; bottom: 0; height: 20%;
@@ -262,7 +273,10 @@
 .st-train::before { content: ""; position: absolute; left: 6%; right: 4%; top: 18%; height: 30%;
   background: repeating-linear-gradient(90deg, #0a0d11 0 90px, #06080b 90px 96px);
   border-radius: 8px; }
-.st-traindoor { position: absolute; width: 74px; height: 62%; bottom: 0;
+/* aligned to .st-train's own box (bottom:18%, height:42%) so the door sits
+   on the train body instead of hanging its full-height hitbox down through
+   the platform floor and everything behind it. */
+.st-traindoor { position: absolute; width: 74px; height: 38%; bottom: 18%;
   background: linear-gradient(#171c23, #10141a); border: 2px solid #2a313b; border-radius: 6px 6px 0 0; }
 .st-traindoor::after { content: ""; position: absolute; left: 50%; top: 10%; bottom: 10%; width: 3px; background: #060809; }
 
@@ -1707,6 +1721,17 @@
   /* the label + full padding eat into an already-tight row on phones */
   #m2-inventory { padding: 10px 12px; gap: 10px; }
   .inv-label { display: none; }
+}
+@media (max-width: 480px) {
+  /* areas with 3 exit buttons on the same bottom:9% row (e.g. Platform 7's
+     "Platform 2" / "Conductor's Office" / "Station Office") overlap and
+     become unreadable/untappable at phone width with full padding+text. */
+  .st-exit { padding: 6px 8px; font-size: 0.5rem; letter-spacing: 0.05em; white-space: nowrap; }
+  /* .st-roundel is a fixed 92-110px circle; percentage-positioned siblings
+     (the platform name sign, the far departure board) sit comfortably
+     clear of it on desktop but the fixed-size circle eats a much bigger
+     share of a phone-width scene, so it collides with them there. */
+  .st-roundel { width: 64px !important; height: 64px !important; font-size: 1.5rem; }
 }
 /* the inventory bar sits directly under the view dots' usual spot — lift
    them clear only once there's actually something carried to show */

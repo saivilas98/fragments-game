@@ -108,7 +108,7 @@ const M2_AREAS = {
                  "The coin return is taped over. Under the tape, someone has written: 'it never gives anything back.'"] }],
         ["st-tmachine", "left:30%;bottom:28%", { title: "Ticket machine",
           lore: ["The second machine is out of order. The OUT OF ORDER notice is itself yellowed and curling — out of order about being out of order."] }],
-        ["st-board", "left:50%;top:16%;transform:translateX(-50%)", { title: "Departure board",
+        ["st-board", "left:50%;top:9%;transform:translateX(-50%)", { title: "Departure board",
           board: true,
           lore: [M2_LINE("The departure board is dark.", "Every line reads ON TIME except one. One line just says: GONE."),
                  "You read the board twice. The second reading is not for information."] }],

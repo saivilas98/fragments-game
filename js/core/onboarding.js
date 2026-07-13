@@ -135,7 +135,7 @@ toggleNotebook = function (force) {
 /* transition card + the sleeping-station lines (never "restore power") */
 const _obM2Start = M2.start.bind(M2);
 M2.start = function () {
-  const pct = Math.min(96, 20 + Math.round((M2.s.visited.length / 17) * 70));
+  const pct = Math.min(96, 20 + Math.round((M2.s.visited.length / 11) * 70));
   Onboard.transitionCard(pct);
   _obM2Start();
   if (!M2.s.asleepShown) {

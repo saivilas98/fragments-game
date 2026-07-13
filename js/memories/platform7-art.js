@@ -72,9 +72,11 @@ m2Dress("tickethall", 0, [
 ]);
 
 // Waiting hall: distant board keeps you oriented toward the hall
+// (board sits below the full-width .st-frieze band at top:27%/34px tall —
+// higher up it collided with the frieze and lost 2 of its 4 rows)
 m2Dress("waiting", 0, [
   ["st-beam", "top:5%"],
-  FAR_BOARD("left:8%;top:24%"),
+  FAR_BOARD("left:8%;top:36%"),
   ["st-exitsign", "left:6%;top:12%", { text: "← TICKET HALL" }],
   ["st-dirsign", "right:6%;top:26%", { text: "PLATFORMS →" }],
   ["st-safesign", "left:40%;top:30%", { text: "CCTV IN OPERATION" }],
@@ -102,10 +104,11 @@ m2Dress("lostfound", 0, [
 ]);
 
 // Platforms: roundels, far boards, edge/puddle grounding
+// (p1 already has its own "Departure board" in its base definition — no
+// FAR_BOARD here, that was overlapping it)
 m2Dress("p1", 0, [
   ["st-roundel", "left:44%;top:10%", { text: "1", title: "Platform 1 roundel",
     lore: ["Platform 1's roundel, grime in the enamel. The everyday platform. Nobody photographs the everyday platform."] }],
-  FAR_BOARD("right:30%;top:16%"),
   ["st-sodium", "left:55%;top:0"],
   ["st-puddle", "left:30%;bottom:22%;width:120px"],
   ["st-lightpool amber", "left:12%;bottom:32%;width:240px"],
@@ -115,7 +118,9 @@ m2Dress("p1", 0, [
 m2Dress("p2", 0, [
   ["st-roundel", "left:44%;top:10%", { text: "2", title: "Platform 2 roundel",
     lore: ["Platform 2. Someone has touched the roundel's rim so often there's a clean arc in the dust, like a moon phase."] }],
-  FAR_BOARD("left:10%;top:16%"),
+  // was left:10%;top:16% — sat directly on top of the "PLATFORM 2" sign
+  // (also left:12%;top:14%, in this area's base definition)
+  FAR_BOARD("left:10%;top:32%"),
   ["st-sodium", "right:34%;top:0"],
   ["st-puddle", "left:52%;bottom:22%;width:140px"],
   ["st-lightpool amber", "right:16%;bottom:32%;width:240px"],

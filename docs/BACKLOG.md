@@ -76,6 +76,55 @@ deleting it, so the history stays visible.
 
 ## Resolved
 
+- **Memory 02 follow-up: last-task confusion + visual overlap bugs,
+  2026-07-13 (same day as the redesign above).** Direct player feedback
+  after the redesign shipped: couldn't find "the last quest, train
+  service," and the platform/train/gate/door looked visually broken —
+  overlapping unevenly, a bench visible through what should've been solid.
+  Root causes, found by loading the game and actually looking rather than
+  reading code:
+  - The map's STATION STATUS list included "TRAIN SERVICE" as a 6th row
+    alongside the 5 real tasks, with no task behind it — once all 5 were
+    done it just sat there red/"Suspended" forever, reading as a stuck
+    objective. Fixed: the RECOVERY panel, the Hint button, and the
+    fanfare caption after the 5th task now all explicitly say to walk to
+    the yellow line; the status row goes amber ("Awaiting departure — go
+    to the yellow line") instead of staying red.
+  - The platform gate mechanism (task 5) reused the `.st-gate` CSS class
+    — a big barred silhouette that actually belongs to the tunnel's own
+    visual — instead of a small dedicated prop, so it rendered giant
+    semi-transparent vertical bars across half of Platform 7, with the
+    bench and other props visibly showing through the gaps. New
+    `.st-gatebox` class added; gate mechanism now a small control box.
+  - `.st-traindoor`'s CSS box (`bottom:0; height:62%`) didn't match
+    `.st-train`'s own box (`bottom:18%; height:42%`), so the door's
+    hitbox — and its seam line — hung down through the platform floor
+    instead of sitting on the train body. Realigned to match.
+  - The platform-lighting switch (task 4) sat directly on top of the
+    train silhouette's own footprint. Moved to a clear wall position.
+  - A "STATION OPERATIONS →" sign referencing the deleted generator wing
+    was still dressed onto Platform 7 — a dead-looking exit to nowhere.
+    Removed, and the case-note text that name-dropped it rewritten.
+  - Platform 7 had two literal duplicate departure boards (the intended
+    "far" one, plus a second "main" one revealed at higher decay stages)
+    showing identical text in different spots. Removed the redundant one.
+  - Pre-existing (not part of the redesign, but caught by the same
+    sweep): Platform 1 had two overlapping departure boards (one in its
+    own base definition, one redundant `FAR_BOARD`); Platform 2's board
+    sat directly on top of its own "PLATFORM 2" sign; the Waiting Hall's
+    board collided with a full-width decorative frieze band, hiding half
+    its text. All repositioned/removed.
+  - Mobile-only: Platform 7's three bottom exit buttons (Platform 2 /
+    Conductor's Office / Station Office) overlapped illegibly at phone
+    width, and the fixed-pixel platform roundel graphic swallowed the
+    "PLATFORM 7" sign next to it — both scale fine on desktop but a
+    390px-wide screen doesn't leave room. Added scoped `max-width:480px`
+    rules (matching this file's existing pattern for exactly this kind
+    of fix) shrinking both.
+  Verified via a full Playwright playthrough of the critical path plus a
+  targeted screenshot sweep of every M2 area, at both desktop and phone
+  width, zero console errors throughout.
+
 - **Memory 02 ("Platform 7") was too complex too early — full redesign,
   2026-07-13.** Playtesting feedback: players got lost in interlocking
   puzzle logic (a 5-area generator-restoration wing gated behind a

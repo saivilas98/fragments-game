@@ -52,9 +52,9 @@ M2.render = function (a, v, d) {
 /* ═══════════ BOARDING & CARRIAGES ═══════════ */
 M2F.CARRIAGES = [
   { cls: "tr-c1", dest: "22:17 — IN SERVICE", props: [
-      ["tr-mug", "left:18%;bottom:38%", "A familiar mug",
+      ["tr-mug", "left:11%;bottom:38%", "A familiar mug",
         "A mug on the carriage floor, chipped on the rim exactly where you remember it being chipped. It has no business being here. Neither do you, by that logic."],
-      ["tr-photo", "right:24%;bottom:37%", "A torn photograph",
+      ["tr-photo", "right:30%;bottom:37%", "A torn photograph",
         "A photograph, torn once, both halves kept. A platform. Two figures. You know this photograph from a bookshelf in another memory. It is travelling too."],
       ["tr-envelope", "left:46%;bottom:36%", "The envelope",
         "An envelope, cream, familiar as your own hand. You don't open it. It isn't yours yet — or it isn't yours anymore. One of those."],
