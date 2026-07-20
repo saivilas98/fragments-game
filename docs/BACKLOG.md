@@ -76,6 +76,44 @@ deleting it, so the history stays visible.
 
 ## Resolved
 
+- **Memory 02 visual & object design overhaul, 2026-07-20 (same day,
+  follows the 3-mission pass).** Playtesting brief: no story or puzzle
+  changes — make every important object communicate what it is, that
+  it's interactive, and why it matters, with believable materials.
+  Implemented as one clearly-marked override layer at the end of
+  `css/memory02.css` (same "sprint layer" pattern the file already
+  uses) so no base rules were rewritten in place:
+  - **Mission objects**: the master clock console gained a large analog
+    dial with stopped hands that visibly start once wound; the platform
+    gate mechanism gained a hazard-striped cap, a GATE label plate
+    (turns green when released) and a physical lever slot; the
+    emergency cabinet gained brushed-steel grain, hazard chevrons and a
+    backplated red handle; the maintenance key now glints periodically
+    so the eye finds it by the bin.
+  - **Furniture/props**: benches read as worn wood slats; the vending
+    machine gained a lit glass front with shelf rows; ticket machines
+    gained keypads and card slots (screens glow once powered); lockers
+    gained louvre vents and number plates; the round station clocks
+    gained minute-tick faces (hands stay at 22:17 — story); departure
+    boards gained an amber DEPARTURES header and row rules; the waiting
+    train gained door seams, a roofline highlight and under-carriage
+    wheels; luggage gained straps and wheels; the emergency phone reads
+    as a red SOS cabinet with a receiver; route-map posters gained
+    schematic lines with interchange dots.
+  - **Subtle motion**: CCTV record-LED breathes once powered, console
+    LEDs blink, a drip falls into the drip pool on a loop, the key
+    glints — all on shared keyframes, nothing exaggerated.
+  - **Affordance**: interactive (`.m2-lore`) objects now lift 2px on
+    hover on top of the existing amber drop-shadow.
+  - One real placement bug surfaced by the screenshot pass: the vending
+    machine and the emergency cabinet occupied the same spot in the
+    Waiting Hall (cabinet drawn on top since the redesign moved it
+    there); vending relocated left so both read clearly.
+  Verified: full-area screenshot sweep dark + fully-lit, the complete
+  3-mission Playwright regression re-run end-to-end (door/gate gating,
+  clock cascade, boarding, Room 304, completion), mobile spot pass —
+  zero console errors.
+
 - **Memory 02 second simplification pass: 5 tasks → 3 missions + lighting
   lift, 2026-07-20.** New playtesting brief: cut complexity another 50%,
   brighten the too-dark station, make every mission understandable in

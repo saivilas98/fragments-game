@@ -141,7 +141,7 @@ const M2_AREAS = {
         ["st-clockround", "left:50%;top:12%;transform:translateX(-50%)", { title: "Station clock",
           lore: [M2_LINE("The station clock is stopped. You don't need to check the time it shows.", "The clock is running now — but it runs a few seconds, hesitates, runs again. Learning to trust itself."),
                  "Every clock in this station stopped at the same minute. You knew that before you looked."] }],
-        ["st-vending", "left:12%;bottom:27%", { title: "Vending machine",
+        ["st-vending", "left:4%;bottom:27%", { title: "Vending machine",
           lore: [M2_LINE("A vending machine, dark. Row C is empty.", "Lit now. Row C is still empty — C3, specifically. Someone's regular choice."),
                  "There's a coin in the tray. Not enough for anything. Enough to keep checking."] }],
         ["st-backpack", "right:16%;bottom:24%", { title: "A backpack",

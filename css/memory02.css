@@ -1762,3 +1762,298 @@
   opacity: 0.8;
 }
 .decay-flicker { animation: lampFlick 0.9s steps(1) 1; }
+
+/* ═══════════════════════════════════════════════════════════
+   VISUAL & OBJECT DESIGN OVERHAUL (second playtesting brief)
+   No story or puzzle changes — a pure readability/material
+   pass. Every rule below overrides the base definitions above
+   (same selectors, later in the cascade). Goals: each important
+   object communicates what it is at a glance, materials read as
+   real (brushed steel / painted metal / worn wood), and the
+   station carries constant, understated life (LED blinks,
+   drips, glints) without glowing outlines.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── shared motion vocabulary ── */
+@keyframes ledBlink { 0%, 92%, 100% { opacity: 1; } 96% { opacity: 0.25; } }
+@keyframes keyGlint {
+  0%, 86%, 100% { filter: brightness(1); }
+  90% { filter: brightness(1.9) drop-shadow(0 0 6px rgba(220, 228, 240, 0.8)); }
+}
+@keyframes dripFall {
+  0%, 60% { transform: translateY(-46px) scaleY(0.6); opacity: 0; }
+  70% { opacity: 0.7; }
+  92% { transform: translateY(0) scaleY(1.4); opacity: 0.5; }
+  100% { transform: translateY(0) scaleY(0.2); opacity: 0; }
+}
+
+/* ── interaction affordance: touchable things lift slightly ── */
+.m2-lore { transition: filter 0.3s var(--ease), transform 0.3s var(--ease); }
+.m2-lore:hover {
+  filter: drop-shadow(0 0 8px rgba(216, 151, 60, 0.55)) brightness(1.15);
+  transform: translateY(-2px);
+}
+
+/* ═══ MISSION OBJECTS — the three things a run hinges on ═══ */
+
+/* the maintenance key: a periodic glint so the eye finds it by the bin */
+.st-mkey { animation: keyGlint 7s ease-in-out infinite; }
+
+/* emergency cabinet: painted-steel box, hinge line, hazard chevrons at
+   the base — the one thing in the hall that says "open me first" */
+.st-emcab {
+  background:
+    /* hazard chevrons along the bottom edge */
+    repeating-linear-gradient(45deg, #b99b3c 0 8px, #1c1710 8px 16px) left bottom / 100% 9px no-repeat,
+    /* brushed vertical grain */
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 5px),
+    linear-gradient(150deg, #5c4830 0%, #4a3a24 45%, #33281a 100%);
+  border: 2px solid #6b563a;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.08), 0 12px 26px rgba(0, 0, 0, 0.55);
+}
+.st-emcab::after { /* the red handle, now with a worn-metal backplate */
+  background: linear-gradient(#d24a30, #8e2c1c);
+  border: 1px solid #3a1810;
+  box-shadow: -4px 0 0 -1px #2a2118, 0 0 8px rgba(194, 64, 42, 0.5);
+}
+
+/* master clock console: a console with one huge analog dial — reads as
+   "the clock thing" from across the room, no label required */
+.st-console {
+  width: 170px; height: 130px;
+  background:
+    /* dial: pale face, minute ring, bezel */
+    radial-gradient(circle at 50% 42%, #ede8da 0 26px, #cfc8b6 26px 28px, #4a4436 28px 31px, transparent 31px),
+    repeating-conic-gradient(from 0deg at 50% 42%, #8a8474 0deg 2deg, transparent 2deg 30deg),
+    /* desk body: painted metal with a worn front edge */
+    linear-gradient(160deg, #434b54 0%, #343b43 55%, #262c33 100%);
+  background-size: 100% 100%, 62px 62px, 100% 100%;
+  background-position: 0 0, 50% 12%, 0 0;
+  background-repeat: no-repeat;
+  border-radius: 8px 8px 3px 3px;
+  border-top: 2px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+}
+.st-console::before { /* clock hands, stopped — until the player winds it */
+  content: ""; position: absolute; left: 50%; top: 42%;
+  width: 3px; height: 22px; margin-left: -1.5px; margin-top: -22px;
+  background: #2a2620; transform-origin: bottom; transform: rotate(148deg);
+  box-shadow: none; border-radius: 2px;
+}
+.st-console::after { /* status LEDs beneath the dial */
+  left: 30%; bottom: 10%;
+}
+#m2.m2s1 .st-console::after { animation: ledBlink 4s steps(1) infinite; }
+#m2.m2s2 .st-console::before { transform: rotate(4deg); } /* wound: hands move */
+
+/* platform gate mechanism: labeled release box with hazard cap + lever */
+.st-gatebox {
+  background:
+    repeating-linear-gradient(45deg, #b99b3c 0 8px, #241c12 8px 16px) left top / 100% 8px no-repeat,
+    repeating-linear-gradient(rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 6px),
+    linear-gradient(150deg, #4e443a 0%, #3a322a 55%, #2a241e 100%);
+  border: 2px solid #5c5040;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.06), 0 10px 22px rgba(0, 0, 0, 0.5);
+}
+.st-gatebox::before { /* GATE label plate */
+  content: "GATE"; width: auto; height: auto; left: 50%; top: 16%; bottom: auto;
+  transform: translateX(-50%); background: none;
+  font-size: 0.44rem; letter-spacing: 0.3em; color: #d8c9a0; opacity: 0.9;
+}
+.st-gatebox::after { /* the release lever: slot + amber handle */
+  width: 8px; height: 34px; top: 38%; border-radius: 4px;
+  background: linear-gradient(#171310, #0e0b08);
+  box-shadow: 0 0 0 2px #241e16;
+  opacity: 1;
+}
+#m2.trainlit .st-gatebox::before { color: #7ec98a; }
+
+/* ═══ STATION FURNITURE — silhouettes and materials ═══ */
+
+/* benches: worn wood slats on cast-metal legs */
+.st-bench {
+  background:
+    repeating-linear-gradient(rgba(0, 0, 0, 0.25) 0 2px, transparent 2px 11px),
+    linear-gradient(#5c4a34 0%, #4a3b28 60%, #3a2e1f 100%);
+  border-radius: 5px 5px 0 0;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+}
+.st-bench::before { /* seat edge highlight — lacquer catching the lamps */
+  background: linear-gradient(#6b5a42, #55462f);
+  border-radius: 4px 4px 0 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 0 -5px #46392a;
+}
+
+/* vending machine: lit glass front, product shelves, coin panel */
+.st-vending {
+  background: linear-gradient(150deg, #4a2424 0%, #3d2020 45%, #2b1515 100%);
+  border: 2px solid #241010;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.05), 0 14px 30px rgba(0, 0, 0, 0.55);
+}
+.st-vending::before { /* glass front with shelf rows + faint product shapes */
+  background:
+    linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.07) 34%, transparent 40%),
+    repeating-linear-gradient(rgba(0, 0, 0, 0.5) 0 3px, transparent 3px 26px),
+    repeating-linear-gradient(90deg, rgba(140, 120, 90, 0.18) 0 10px, rgba(90, 110, 130, 0.14) 10px 20px, rgba(120, 90, 100, 0.16) 20px 30px),
+    linear-gradient(#141014, #0e0a0c);
+  border: 1px solid #180c0d;
+}
+.st-vending::after { /* coin/selector panel with a standby LED */
+  background: linear-gradient(#2a1517, #1d0e10);
+  border: 1px solid #180c0d;
+  box-shadow: inset 0 8px 0 -6px #3a2022;
+}
+#m2.m2s2 .st-vending::before {
+  box-shadow: inset 0 0 22px rgba(232, 210, 160, 0.12);
+}
+
+/* ticket machines: screen, keypad, card slot — unmistakably a machine */
+.st-tmachine {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 6px),
+    linear-gradient(150deg, #333d49 0%, #29323c 55%, #1d232c 100%);
+  border: 2px solid #1a2027;
+  border-radius: 8px;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.07), 0 14px 30px rgba(0, 0, 0, 0.55);
+}
+.st-tmachine::after { /* keypad grid + card slot below the screen */
+  left: 22%; right: 22%; bottom: 12%; height: 34px; background: none;
+  background-image:
+    radial-gradient(circle at 6px 6px, #454f5b 4px, transparent 5px),
+    linear-gradient(#0a0c10, #0a0c10);
+  background-size: 20px 14px, 100% 8px;
+  background-position: 2px 0, 0 100%;
+  background-repeat: repeat, no-repeat;
+}
+#m2.m2s1 .st-tmachine::before { box-shadow: inset 0 0 12px #000, 0 0 16px rgba(120, 170, 220, 0.18); }
+
+/* lockers: louvre vents + number plates on every door */
+.st-lockers::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    /* louvre vents, upper third of each door */
+    repeating-linear-gradient(rgba(0, 0, 0, 0.3) 0 2px, transparent 2px 7px),
+    /* number plates */
+    radial-gradient(circle, rgba(210, 200, 170, 0.35) 0 40%, transparent 60%);
+  background-size: 40px 20px, 14px 8px;
+  background-position: 12px 14px, 24px 78px;
+  background-repeat: repeat-x, repeat-x;
+}
+
+/* station clock: minute ticks on the face (hands stay at 22:17 — story) */
+.st-clockround {
+  background:
+    repeating-conic-gradient(from 0deg, rgba(60, 55, 45, 0.7) 0deg 1.6deg, transparent 1.6deg 30deg),
+    radial-gradient(circle at 35% 30%, #ece8de 0 58%, #d2ccbc 100%);
+  border: 6px solid #22272e;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25), 0 8px 18px rgba(0, 0, 0, 0.5);
+}
+
+/* departure boards: amber header strip + row rules — a real flap board */
+.st-board {
+  border-top: 12px solid #1d242e;
+  background:
+    repeating-linear-gradient(rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 26px),
+    linear-gradient(#101318, #0a0c10);
+}
+.st-board::before {
+  content: "DEPARTURES"; position: absolute; left: 0; right: 0; top: -12px;
+  font-size: 0.42rem; letter-spacing: 0.5em; text-align: center; line-height: 12px;
+  color: rgba(216, 151, 60, 0.75);
+}
+.st-board.main::before { content: ""; } /* .main already carries its own mounting */
+
+/* emergency phone: bright cabinet, receiver on a cradle, cord */
+.st-ephone {
+  background: linear-gradient(150deg, #8e3225 0%, #6b2118 60%, #571a12 100%);
+  border: 2px solid #3a120c;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.10), 0 8px 18px rgba(0, 0, 0, 0.5);
+}
+.st-ephone::before {
+  background: rgba(20, 8, 6, 0.5); border-radius: 3px;
+  padding: 2px 0; top: 6px; color: #f6ddd2;
+}
+.st-ephone::after { /* the receiver, hanging on its cradle */
+  left: 22%; right: 22%; bottom: 10px; height: 12px;
+  background: linear-gradient(#1c0d09, #2a0f0a);
+  border-radius: 6px;
+  box-shadow: 0 -8px 0 -3px #1c0d09, 0 0 0 1px #3a120c;
+}
+
+/* PA speakers: horn profile + wall bracket */
+.st-speaker {
+  background: linear-gradient(160deg, #454e58 0%, #2c333b 70%, #232930 100%);
+  border-radius: 3px 8px 8px 3px;
+  box-shadow: -4px 4px 0 -2px #1a1f25, 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* CCTV: the red recording LED breathes once the station has power */
+#m2.m2s1 .st-cctv::before {
+  background: #3a1010;
+  box-shadow: 0 0 6px rgba(216, 60, 60, 0.8);
+  animation: ledBlink 3.4s steps(1) infinite;
+}
+
+/* luggage: leather straps, corner scuffs, little wheels */
+.st-luggage {
+  background:
+    linear-gradient(90deg, transparent 26%, #241a10 26% 32%, transparent 32% 68%, #241a10 68% 74%, transparent 74%),
+    linear-gradient(150deg, #55402c 0%, #443122 55%, #33261a 100%);
+  border: 1px solid #241a10;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.06), 0 8px 16px rgba(0, 0, 0, 0.5);
+}
+.st-luggage::after {
+  content: ""; position: absolute; left: 14%; right: 14%; bottom: -5px; height: 5px;
+  background: radial-gradient(circle at 15% 50%, #14100a 3px, transparent 4px),
+    radial-gradient(circle at 85% 50%, #14100a 3px, transparent 4px);
+}
+
+/* coffee cups get a lid + sleeve so they read at small sizes */
+.st-cup {
+  width: 22px; height: 28px;
+  background:
+    linear-gradient(transparent 0 40%, rgba(90, 70, 50, 0.55) 40% 68%, transparent 68%),
+    linear-gradient(#ddd6c6 0%, #cfc8b6 55%, #b0aa9c 100%);
+  border-radius: 3px 3px 6px 6px;
+  box-shadow: inset 0 3px 0 -1px #8a8478;
+}
+
+/* the waiting train: roofline, door seams, under-carriage and wheels */
+.st-train {
+  background:
+    /* door seams along the body */
+    repeating-linear-gradient(90deg, transparent 0 118px, rgba(0, 0, 0, 0.4) 118px 121px),
+    linear-gradient(160deg, #232a34 0%, #1a2029 45%, #12161d 78%, #0c0f14 100%);
+  border-top: 3px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.05), 0 0 60px rgba(0, 0, 0, 0.6);
+}
+.st-train::after { /* under-carriage shadow + wheel masses */
+  content: ""; position: absolute; left: 2%; right: 2%; bottom: -14px; height: 16px;
+  background:
+    radial-gradient(circle at 14% 40%, #05070a 7px, transparent 8px),
+    radial-gradient(circle at 26% 40%, #05070a 7px, transparent 8px),
+    radial-gradient(circle at 66% 40%, #05070a 7px, transparent 8px),
+    radial-gradient(circle at 78% 40%, #05070a 7px, transparent 8px),
+    linear-gradient(#0a0d12, transparent);
+}
+
+/* drip: the drippool's source, falling on a loop */
+.st-drippool::before {
+  content: ""; position: absolute; left: 50%; bottom: 8px;
+  width: 2px; height: 10px; margin-left: -1px;
+  background: rgba(190, 210, 235, 0.5); border-radius: 40%;
+  animation: dripFall 4.6s ease-in infinite;
+}
+
+/* map poster: schematic route lines + interchange dots */
+.st-mapposter {
+  background:
+    radial-gradient(circle at 38% 44%, rgba(232, 236, 245, 0.55) 2px, transparent 3px),
+    radial-gradient(circle at 62% 58%, rgba(232, 236, 245, 0.55) 2px, transparent 3px),
+    linear-gradient(60deg, transparent 46%, rgba(216, 151, 60, 0.55) 47% 48.5%, transparent 49.5%),
+    linear-gradient(-30deg, transparent 60%, rgba(120, 180, 220, 0.45) 61% 62.5%, transparent 63.5%),
+    linear-gradient(115deg, transparent 30%, rgba(126, 201, 138, 0.35) 31% 32%, transparent 33%),
+    linear-gradient(150deg, #232b34 0%, #1a2028 60%, #151b22 100%);
+  border: 4px solid #2e3742;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.35), 0 8px 18px rgba(0, 0, 0, 0.45);
+}
