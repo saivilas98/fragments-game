@@ -1,17 +1,16 @@
 /* ═══════════════════════════════════════════════
    MEMORY 02 — STATION SYSTEMS
-   REDESIGNED (playtesting feedback): the master
-   clock is now one clear, single-click task —
-   "Repair the station clock" — with no downstream
-   ticket/signal/time-window chain. Winding the
-   clock is satisfying on its own; it doesn't gate
-   anything else.
+   SIMPLIFIED (second playtesting pass): the master
+   clock is Mission 2 in its entirety — one click,
+   and everything time-flavored comes back with it
+   (boards, digital clocks, announcements, platform
+   lighting). No separate switches to hunt.
 
    `M2S.stage()` still exists as a simple 0-4 counter
-   over the 5 new tasks (power/announce/clock/platform),
-   purely to drive the station's existing cosmetic
-   "stage-gated dressing" (ad panels, escalator, fog,
-   lamp brightness) — none of that logic changes.
+   over the underlying flags, purely to drive the
+   station's existing cosmetic "stage-gated dressing"
+   (ad panels, escalator, fog, lamp brightness) —
+   none of that logic changes.
    Loads after platform7-art.js.
    ═══════════════════════════════════════════════ */
 
@@ -84,19 +83,29 @@ const M2S = {
     Sound.tone(550, 550, 0.4, "sine", 0.05, 0.64);
   },
 
-  /* ═══════ TASK 3: REPAIR THE STATION CLOCK ═══════ */
+  /* ═══════ MISSION 2: RESTORE TIME ═══════
+     One interaction, one big payoff: winding the master clock brings
+     back everything that runs on the station's time — boards, digital
+     clocks, the announcement system, the platform lighting banks. */
   openConsole() {
     if (M2.s.clockFound) {
       M2.caption("The master clock, running steady. Every display in the station still agrees with it: 19:30.");
       return;
     }
     M2.s.clockFound = true;
+    M2.s.paOn = true;
+    M2.s.platformLit = true;
     Sound.unlock();
     Sound.tone(1400, 1200, 0.03, "square", 0.04);
     Sound.tone(300, 260, 0.05, "square", 0.05, 0.04);
-    M2.caption("You wind the master clock. Every display in the station shivers, then agrees: 19:30. The station has a time again. The station has you.");
+    Ambience.burst(300, 1.6, 0.05, 0.4);
+    $("m2").classList.add("platformlit");
+    M2.caption("You wind the master clock. Every display in the station shivers, then agrees: 19:30.");
+    setTimeout(() => M2.caption("And the station follows its clock: departure boards flicker awake, platform lamps catch bank by bank, and somewhere a speaker clears its throat."), 5800);
     this.refreshWorld();
     M2.save();
+    // the reborn announcement system's first words — the Last Announcement
+    setTimeout(() => M2C.lastAnnouncement(), 11000);
     setTimeout(() => M2M.check(), 600);
   },
 

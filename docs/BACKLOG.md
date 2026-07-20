@@ -76,6 +76,35 @@ deleting it, so the history stays visible.
 
 ## Resolved
 
+- **Memory 02 second simplification pass: 5 tasks → 3 missions + lighting
+  lift, 2026-07-20.** New playtesting brief: cut complexity another 50%,
+  brighten the too-dark station, make every mission understandable in
+  seconds. Changes:
+  - **3 missions now: Restore Power → Restore Time → Reach Platform 7.**
+    The separate "restart announcements" and "activate platform lighting"
+    switch-hunts are gone as tasks; winding the one master clock (Mission
+    2) now restores everything time-flavored at once — departure boards,
+    digital clocks, the announcement system, platform lighting — one
+    interaction, one big station-wide payoff, with the Last Announcement
+    beat riding in ~11s behind it and the queued-22:17 story beat ~23s
+    after that. Mission 3 is journal + gate, then the yellow line.
+  - The PA console prop reverts to pure lore; the gate now wants exactly
+    "power and a working clock"; the Conductor's Office door unlocks on
+    the same pair. `M2M.missionSeen` is re-baselined at load so saves
+    from the 5-task shape keep their completion fanfares aligned.
+  - **Lighting lift**: the global dark overlay dropped (0.18→0.10 base,
+    proportionally at other phases and decay tiers), yellow platform
+    safety line brighter + glowing, amber signs glow once powered, and
+    the emergency cabinet is now explicitly labeled ("⚡ EMERGENCY") with
+    a bright red handle so it reads as *the thing to open* at a glance.
+  - Status panel simplified to match: POWER / MASTER CLOCK / BOARDS ·
+    ANNOUNCEMENTS · LIGHTS / PLATFORM GATE / TRAIN SERVICE.
+  Verified: full Playwright playthrough of the 3-mission path (door and
+  gate correctly refuse before the clock; all flags cascade from the
+  clock; journal → gate → yellow line → boarding → Room 304 → completion
+  screen showing "Missions completed 3/3"), map panel checked in fresh
+  and all-done states, mobile spot pass — zero console errors.
+
 - **Memory 02 follow-up: last-task confusion + visual overlap bugs,
   2026-07-13 (same day as the redesign above).** Direct player feedback
   after the redesign shipped: couldn't find "the last quest, train

@@ -154,9 +154,7 @@ function obLog02() {
   const s = M2.s;
   const rec = [];
   if (s.emLight) rec.push("Station power");
-  if (s.paOn) rec.push("The announcement system");
-  if (s.clockFound) rec.push("The master clock");
-  if (s.platformLit) rec.push("Platform lighting");
+  if (s.clockFound) rec.push("The master clock — boards, lights and announcements followed it back");
   if (s.gateOpen) rec.push("The platform gate");
   if (s.journalRead) rec.push("The Conductor's Journal");
   const obs = [];

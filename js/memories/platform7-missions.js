@@ -1,18 +1,16 @@
 /* ═══════════════════════════════════════════════
-   MEMORY 02 — TASKS, FIELD KIT, HINTS
-   REDESIGNED (playtesting feedback): the old
-   3-mission / 20+-objective chain (ticket → gate →
-   signals → PA → self-test, plus a 5-area generator
-   wing) is replaced with 5 clear, single-interaction
-   tasks. Each one is: find it, use it, see the
-   station visibly respond. No item is used more than
-   once; no task depends on more than the one before
-   it being done.
+   MEMORY 02 — MISSIONS, FIELD KIT, HINTS
+   SIMPLIFIED AGAIN (second playtesting pass): three
+   missions, not five tasks. Restore Power → Restore
+   Time → Reach Platform 7. Repairing the one master
+   clock brings back everything time-flavored at once
+   (departure boards, digital clocks, announcements,
+   platform lighting) — one satisfying interaction
+   instead of three separate switches hunting.
 
-   Hints are now player-chosen, 3 levels per task,
-   plain language leading (per the brief's own
-   examples) with the "M., maintenance" voice kept as
-   light seasoning, not the whole hint.
+   Hints stay player-chosen, 3 levels per mission,
+   plain language leading, with the "M., maintenance"
+   voice as light seasoning.
    Loads after platform7-finale.js.
    ═══════════════════════════════════════════════ */
 
@@ -45,13 +43,12 @@ const M2_KIT = {
     desc: "Stamped M-7. Opens maintenance fittings — cabinets, panels, the small locked parts of a station." },
 };
 
-/* ═══════════ THE 5 TASKS ═══════════
+/* ═══════════ THE 3 MISSIONS ═══════════
    Framed once at the start ("the station is fading");
-   each task is its own short mission so its
-   completion still gets a fanfare + caption, same
-   mechanism as before — just far fewer of them. */
+   each mission still gets a fanfare + caption on
+   completion, same mechanism as before. */
 const M2_MISSIONS = [
-  { id: "power", name: "Restore station power",
+  { id: "power", name: "Restore power",
     objs: [{ t: "Restore station power", done: () => M2.s.emLight }],
     hints: [
       "Something in this station still has power, if you know where to look.",
@@ -59,39 +56,36 @@ const M2_MISSIONS = [
       "You'll need the maintenance key first — check near the entrance, by the bin. Then use it on the emergency cabinet in the Waiting Hall.",
     ],
     complete: "RECOVERED — the station has power. Lamp after lamp, the dark gives the halls back." },
-  { id: "announce", name: "Restart the announcement system",
-    objs: [{ t: "Restart the announcement system", done: () => M2.s.paOn }],
+  { id: "time", name: "Restore time",
+    objs: [{ t: "Repair the master station clock", done: () => M2.s.clockFound }],
     hints: [
-      "The station used to be able to speak. Somewhere, it still can.",
-      "The announcement console is in Signal Control, past the Station Master's office.",
-      "Find the P.A. console in Signal Control and switch it on.",
+      "Every clock in this station stopped at the same minute. One clock tells all the others what to believe.",
+      "The master clock is a console in Signal Control — through the Station Master's office, at the end of Platform 7.",
+      "Wind the master clock console in Signal Control. Everything that runs on time — boards, clocks, announcements — will follow it.",
     ],
-    complete: "RECOVERED — the announcement system answers. For the first time tonight, the station has a voice." },
-  { id: "clock", name: "Repair the station clock",
-    objs: [{ t: "Repair the station clock", done: () => M2.s.clockFound }],
+    complete: "RECOVERED — the master clock turns, and the station follows: boards flicker awake, speakers clear their throats, the platform lamps catch. It has a now again." },
+  { id: "reach", name: "Reach Platform 7",
+    objs: [
+      { t: "Read the Conductor's Journal", done: () => M2.s.journalRead },
+      { t: "Unlock the platform gate", done: () => M2.s.gateOpen },
+    ],
     hints: [
-      "Every clock in this station stopped at the same minute. One of them might still be wound.",
-      "The master clock is a console in Signal Control.",
-      "Wind the master clock console in Signal Control.",
+      "The station is running again. What's left is at the end of Platform 7 — someone's story, and one gate still holding.",
+      "The Conductor's Office door is at the end of Platform 7. The gate mechanism is on the platform itself.",
+      "Read the Conductor's Journal in the Conductor's Office, then open the gate mechanism on Platform 7 and walk to the yellow line.",
     ],
-    complete: "RECOVERED — the master clock is running. The station has a now again." },
-  { id: "platform", name: "Activate platform lighting",
-    objs: [{ t: "Activate platform lighting", done: () => M2.s.platformLit }],
-    hints: [
-      "Platform 7 is still standing in the dark. It doesn't have to.",
-      "There's a lighting switch on Platform 7 itself.",
-      "Find and flip the platform lighting switch on Platform 7.",
-    ],
-    complete: "RECOVERED — Platform 7 floods with light. You can finally see all of it." },
-  { id: "gate", name: "Unlock the platform gate",
-    objs: [{ t: "Unlock the platform gate", done: () => M2.s.gateOpen }],
-    hints: [
-      "Everything else is done. One thing still holds the platform closed.",
-      "The gate mechanism is at the end of Platform 7, near the yellow line.",
-      "Unlock the gate mechanism on Platform 7.",
-    ],
-    complete: "RECOVERED — the gate releases. Platform 7 is yours, all the way to the yellow line." },
+    complete: "RECOVERED — the way to the end of Platform 7 stands open." },
 ];
+
+/* a save from the previous five-task shape counted missionSeen up to 5;
+   re-baseline it against this 3-mission list (idempotent for current
+   saves — check() keeps missionSeen equal to this count anyway) so
+   completion fanfares still fire at the right moments mid-save */
+(() => {
+  let idx = 0;
+  for (const m of M2_MISSIONS) { if (m.objs.every((o) => o.done())) idx++; else break; }
+  if (M2.s.missionSeen !== idx) { M2.s.missionSeen = idx; M2.save(); }
+})();
 
 M2M.current = function () {
   return M2_MISSIONS.find((m) => m.objs.some((o) => !o.done())) || null;
@@ -211,51 +205,7 @@ M2M.emergencyCabinet = function () {
   });
 };
 
-/* ═══════════ TASK 2: RESTART THE ANNOUNCEMENT SYSTEM ═══════════ */
-(() => {
-  const ctrl = M2_AREAS.control.views[0].items;
-  const pa = ctrl.find(([c, , o]) => o && o.title === "PA console");
-  if (pa) { pa[0] += " sys-pa m2-lore"; delete pa[2].lore; }
-})();
-M2M.paConsole = function () {
-  if (M2.s.paOn) {
-    M2.caption("The console holds its channel open. Somewhere in the halls, a speaker waits its turn.");
-    return;
-  }
-  Sound.click();
-  M2.s.paOn = true;
-  M2.save();
-  Sound.unlock();
-  M2S.refreshWorld();
-  M2.caption("You throw the console's one switch. A beat of hiss, then the station's own voice, rusty but whole.");
-  setTimeout(() => M2C.lastAnnouncement(), 1200);
-  setTimeout(() => M2M.check(), 1400);
-};
-
-/* ═══════════ TASK 4: ACTIVATE PLATFORM LIGHTING ═══════════
-   Kept off the right side deliberately — that's the train silhouette's
-   footprint (right:-4% to width:70%, bottom:18% to bottom:60%), and the
-   switch used to sit right on top of it. */
-m2Dress("p7", 0, [
-  ["st-cabinet sys-platformlight m2-lore", "left:4%;top:42%", { title: "Platform lighting switch" }],
-]);
-M2M.platformLight = function () {
-  if (M2.s.platformLit) {
-    M2.caption("The platform lights hold steady. You can see all the way to the end of it now.");
-    return;
-  }
-  Sound.click();
-  M2.s.platformLit = true;
-  M2.save();
-  Sound.unlock();
-  Ambience.burst(250, 1.2, 0.04, 0.2);
-  $("m2").classList.add("platformlit");
-  M2S.refreshWorld();
-  M2.caption("The platform lights catch, one bank after another, all the way to the far end. Platform 7 isn't a dark place anymore — it's just a platform, waiting.");
-  setTimeout(() => M2M.check(), 1200);
-};
-
-/* ═══════════ TASK 5: UNLOCK THE PLATFORM GATE ═══════════
+/* ═══════════ MISSION 3: UNLOCK THE PLATFORM GATE ═══════════
    .st-gatebox is a small dedicated prop, not the big barred .st-gate
    silhouette (that class belongs to the tunnel elsewhere and is far too
    large for a single clickable mechanism — reusing it here caused the
@@ -268,11 +218,10 @@ M2M.platformGate = function () {
     M2.caption("The gate stands open. Nothing holds the platform closed anymore.");
     return;
   }
-  const ready = ["power", "announce", "clock", "platform"].every((id) =>
-    M2_MISSIONS.find((m) => m.id === id).objs.every((o) => o.done()));
+  const ready = M2.s.emLight && M2.s.clockFound;
   if (!ready) {
     Sound.error();
-    M2.caption("The gate mechanism is dead to the touch. Whatever powers it, the rest of the station has it and this doesn't — not yet.");
+    M2.caption("The gate mechanism is dead to the touch. It wants what the rest of the station wants: power, and a working clock.");
     return;
   }
   Sound.click();
@@ -291,9 +240,8 @@ M2M.statusRows = function () {
   const dot = (c) => `<span class="sdot ${c}"></span>`;
   const rows = [
     ["POWER", s.emLight ? ["green", "Restored"] : ["red", "Offline"]],
-    ["ANNOUNCEMENTS", s.paOn ? ["green", "Online"] : ["red", "Silent"]],
-    ["STATION CLOCK", s.clockFound ? ["green", "Running"] : ["red", "Stopped"]],
-    ["PLATFORM 7 LIGHTING", s.platformLit ? ["green", "Lit"] : ["red", "Dark"]],
+    ["MASTER CLOCK", s.clockFound ? ["green", "Running"] : ["red", "Stopped"]],
+    ["BOARDS · ANNOUNCEMENTS · LIGHTS", s.clockFound ? ["green", "Following the clock"] : ["red", "Waiting on the clock"]],
     ["PLATFORM GATE", s.gateOpen ? ["green", "Open"] : ["red", "Locked"]],
     ["TRAIN SERVICE", s.trainArrived ? ["green", "Boarding"] : s.trainHeard ? ["amber", "Inbound"] :
       M2M.allDone() ? ["amber", "Awaiting departure — go to the yellow line"] : ["red", "Suspended"]],
@@ -332,8 +280,6 @@ M2S.decorate = function () {
   });
   const bind = (sel, fn) => scene.querySelectorAll(sel).forEach((el) =>
     el.addEventListener("click", (e) => { e.stopPropagation(); fn(); }));
-  bind(".sys-pa", () => M2M.paConsole());
-  bind(".sys-platformlight", () => M2M.platformLight());
   bind(".sys-gate", () => M2M.platformGate());
 };
 
@@ -375,7 +321,7 @@ M2.toggleMap = function () {
       ? `<p class="m2-mission-name">${cur.name}</p>` +
         cur.objs.map((o) => `<div class="m2-obj${o.done() ? " done" : ""}">
           <span class="box">${o.done() ? "[x]" : "[ ]"}</span>${o.t}</div>`).join("")
-      : `<p class="m2-mission-name">All five systems recovered.</p>
+      : `<p class="m2-mission-name">The station is awake.</p>
          <div class="m2-obj${M2.s.trainHeard ? " done" : ""}">
            <span class="box">${M2.s.trainHeard ? "[x]" : "[ ]"}</span>Walk to the yellow line at the end of Platform 7</div>`) +
     `<div class="m2-mission-divider"></div>

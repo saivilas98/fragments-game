@@ -1,9 +1,9 @@
 /* ═══════════════════════════════════════════════
    MEMORY 02 — THE LAST SERVICE
    REDESIGNED (playtesting feedback): ready() now
-   checks the 5 new tasks (via M2M.allDone()) plus
-   the journal, instead of the old
-   ops.power/ops.signals flag pair. The train still
+   checks the 3 missions (via M2M.allDone(), whose
+   final mission includes the journal and the gate),
+   instead of the old ops flag pairs. The train still
    only arrives when the player deliberately walks to
    the yellow line — rewarding intentional action, not
    an automatic trigger.
@@ -88,7 +88,7 @@ M2F.complete = function () {
   if (!ov) return;
   const s = M2.s;
   // extra stats
-  const systems = [s.emLight, s.paOn, s.clockFound, s.platformLit, s.gateOpen].filter(Boolean).length;
+  const missions = [s.emLight, s.clockFound, s.journalRead && s.gateOpen].filter(Boolean).length;
   const sides = [s.sidePhone, s.sideKiosk, s.sideDb].filter(Boolean).length;
   const frags = [s.journalRead, ...(s.tapes || []), ...(s.cams || [])].filter(Boolean).length;
   const doneCount = Math.min(s.tokens.length, 14) + (s.tapes || []).length + (s.cams || []).length +
@@ -96,7 +96,7 @@ M2F.complete = function () {
   const pct = Math.min(100, Math.round((doneCount / 42) * 100));
   const grid = ov.querySelector(".m2c-stats");
   if (grid) {
-    [["Systems restored", systems + " / 5"],
+    [["Missions completed", missions + " / 3"],
      ["Side missions", sides + " / 3"],
      ["Story fragments", frags],
      ["Completion", pct + "%"]].forEach(([k, v]) => {

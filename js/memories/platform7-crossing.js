@@ -25,9 +25,6 @@ const M2C = {
     if (M2.s.finaleDone && !M2.s.journalRead) M2.s.journalRead = true; // grandfather
     M2.save();
   },
-  tasksDoneCount() {
-    return M2_MISSIONS.filter((m) => m.objs.every((o) => o.done())).length;
-  },
 };
 M2C.init();
 
@@ -67,7 +64,7 @@ M2_AREAS.conductor = {
 /* the door appears at the platform's end once 2 of the 5 tasks are done */
 m2Dress("p7", 0, [
   ["st-exit", "left:24%;bottom:9%", { label: "Conductor's Office →", exit: "conductor",
-    lockedExitFn: () => M2C.tasksDoneCount() >= 2 || M2.s.finaleDone ? null
+    lockedExitFn: () => (M2.s.emLight && M2.s.clockFound) || M2.s.finaleDone ? null
       : "A narrow door at the platform's end: CONDUCTOR. Not locked, exactly — more like it hasn't decided you're staff yet. Give the station a little more of yourself first." }],
 ]);
 
@@ -142,11 +139,10 @@ const _m2cRadio = M2O.radio.bind(M2O);
 M2O.radio = function () { if (!M2.s.hushed) _m2cRadio(); };
 
 /* ═══════════ THE LAST ANNOUNCEMENT ═══════════
-   Now the direct, immediate payoff for Task 2
-   ("Restart the announcement system") — called from
-   M2M.paConsole() the moment the switch is thrown,
-   instead of a rare trigger buried behind the old
-   signal chain. Still only plays once. */
+   The reborn announcement system's first words —
+   called from M2S.openConsole() a beat after the
+   master clock brings the speakers back (Mission 2).
+   Still only plays once. */
 M2C.lastAnnouncement = function () {
   if (M2.s.lastAnnounced) return;
   M2.s.lastAnnounced = true;

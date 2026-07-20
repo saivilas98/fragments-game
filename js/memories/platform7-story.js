@@ -196,19 +196,21 @@ m2Dress("tickethall", 0, [
   if (cart) cart[2].lore.push(
     L2217("The clock-in sheet again. IN: 18:00. The OUT column has the start of a numeral — a 2, half-formed. He was signing out. It was 22:17."));
 })();
-// PA console: the undelivered announcement (fires once, shortly after
-// the player restores the announcement system — task 2)
+// the undelivered announcement (fires once, a while after the master
+// clock restores the announcement system — Mission 2's dark echo; the
+// long delay lets the clock's own captions and the Last Announcement
+// beat finish first)
 (() => {
-  const _pa = M2M.paConsole.bind(M2M);
-  M2M.paConsole = function () {
-    const first = !M2.s.paOn;
-    _pa();
+  const _wind = M2S.openConsole.bind(M2S);
+  M2S.openConsole = function () {
+    const first = !M2.s.clockFound;
+    _wind();
     if (first && !M2.s.case.some((c) => c.id === "c-queue")) {
       setTimeout(() => {
-        M2.caption("Below the schedule feed, one queued item the console never got to say: AUTOMATED ANNOUNCEMENT — 22:17 — HOLD. Undelivered. Held forever.");
+        M2.caption("Below the console's schedule feed, one queued item the announcement system never got to say: AUTOMATED ANNOUNCEMENT — 22:17 — HOLD. Undelivered. Held forever.");
         M2Y.mark2217();
         M2Y.note("c-queue", "The P.A. has an announcement queued for 22:17 that never played. What does a station announce at 22:17, two hours after its last train?");
-      }, 5600);
+      }, 23000);
     }
   };
 })();
